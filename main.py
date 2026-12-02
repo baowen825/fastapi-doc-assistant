@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from openai import OpenAI, APITimeoutError
+from openai import OpenAI, APITimeoutError, APIConnectionError
 
 import sqlite3
 from fastapi import FastAPI, HTTPException
@@ -78,4 +78,10 @@ def ask_question(data: QuestionInput):
         raise HTTPException(
             status_code=504,
             detail="模型响应超时，请稍后重试",
+        )
+
+    except APIConnectionError:
+        raise HTTPException(
+            status_code=502,
+            detail="暂时无法连接模型服务，请稍后重试",
         )
