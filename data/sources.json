@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fastapi-request-body",
+    "title": "FastAPI Request Body",
+    "url": "https://fastapi.tiangolo.com/tutorial/body/",
+    "download_url": "https://raw.githubusercontent.com/fastapi/fastapi/master/docs/en/docs/tutorial/body.md"
+  },
+  {
+    "id": "fastapi-query-parameters",
+    "title": "FastAPI Query Parameters",
+    "url": "https://fastapi.tiangolo.com/tutorial/query-params/",
+    "download_url": "https://raw.githubusercontent.com/fastapi/fastapi/master/docs/en/docs/tutorial/query-params.md"
+  },
+  {
+    "id": "fastapi-handling-errors",
+    "title": "FastAPI Handling Errors",
+    "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+    "download_url": "https://raw.githubusercontent.com/fastapi/fastapi/master/docs/en/docs/tutorial/handling-errors.md"
+  }
+]
