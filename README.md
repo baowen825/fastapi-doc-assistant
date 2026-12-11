@@ -150,3 +150,17 @@ DEEPSEEK_API_KEY=replace_with_your_key
 | `docs/cases.md` | 真实练习案例与失败处理记录 |
 
 `.venv/`、缓存、`.env`、本机 `cases.db` 和生成的 `data/chroma/` 已被 Git 忽略。`check_key.py`、`insert_case.py`、`read_case.py` 是可选的本机练习脚本。
+
+## 使用 Docker 启动网页版
+
+在仓库根目录运行以下命令。先在本地 `.env` 文件中配置 `DEEPSEEK_API_KEY`。镜像打包时将 Vue 构建成静态文件，由 FastAPI 同时提供网页和接口。
+
+```powershell
+docker compose build
+docker compose run --rm app sh -c "python /app/read_sources.py && python /app/split_document.py && python /app/build_index.py"
+docker compose up -d
+```
+
+首次建库会下载官方文档和 E5 模型。启动后打开 [网页版排障助手](http://127.0.0.1:8000/)，粘贴一条 `422` 报错并点击「开始排查」。如果本机已有 Uvicorn 在使用 `8000` 端口，先在对应终端按 `Ctrl+C` 停止旧服务。
+
+运行 `docker compose down` 可停止容器。文档索引、模型缓存和 SQLite 记录保存在 Docker 的 `app-data` 数据卷中，重新启动可继续使用。

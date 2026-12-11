@@ -5,6 +5,7 @@ from openai import OpenAI, APITimeoutError, APIConnectionError
 
 import sqlite3
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 load_dotenv()
@@ -150,3 +151,8 @@ def ask_with_docs(data: RagQuestionInput):
     if diagnostics:
         result["diagnostics"] = diagnostics
     return result
+
+
+frontend_dir = os.getenv("FRONTEND_DIR")
+if frontend_dir:
+    app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")

@@ -34,7 +34,7 @@ async function startDiagnosis() {
   result.value = null
 
   try {
-    const response = await fetch('/api/ask/rag', {
+    const response = await fetch('/ask/rag', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, use_error_hints: true }),

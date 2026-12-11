@@ -1,0 +1,39 @@
+FROM node:24-bookworm-slim AS frontend
+WORKDIR /build
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/index.html frontend/vite.config.js ./
+COPY frontend/src/ ./src/
+RUN npm run build
+
+FROM python:3.13-slim-bookworm
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    FRONTEND_DIR=/app/site \
+    HF_HOME=/app/data/huggingface
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu" \
+    && pip install --no-cache-dir -c requirements.txt "sentence-transformers==6.3.0" "chromadb==1.5.9" \
+    && pip check
+
+RUN groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app --home-dir /app/data --no-create-home app \
+    && mkdir /app/data \
+    && chown app:app /app/data
+COPY main.py init_db.py error_hints.py read_sources.py split_document.py build_index.py search_docs.py ./
+COPY --chown=app:app data/sources.json ./data/
+COPY --from=frontend /build/dist ./site/
+
+USER app
+WORKDIR /app/data
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+    CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+CMD ["sh", "-c", "python /app/init_db.py && exec uvicorn main:app --host 0.0.0.0 --port 8000"]

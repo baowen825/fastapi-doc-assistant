@@ -5,10 +5,7 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8000',
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      },
+      '/ask': 'http://127.0.0.1:8000',
     },
   },
 })
