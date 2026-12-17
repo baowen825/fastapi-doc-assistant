@@ -93,7 +93,7 @@ def test_rag_uses_error_hints_for_search_only():
     }
 
     with patch("search_docs.search_docs", return_value=[passage]) as lookup:
-        with patch("main.complete_answer", return_value="补上缺失的 error 字段。[1]") as model:
+        with patch("main.complete_answer", return_value={"answer": "补上缺失的 error 字段。[1]"}) as model:
             response = TestClient(app).post(
                 "/ask/rag", json={"question": question, "use_error_hints": True}
             )
@@ -111,7 +111,7 @@ def test_rag_keeps_full_nested_error_location():
     question = '{"detail":[{"loc":["body","customer","email"],"type":"missing","input":{}}]}'
     passage = {"title": "FastAPI Request Body", "source_url": "https://fastapi.tiangolo.com/tutorial/body/", "text": "Model fields without a default are required."}
     with patch("search_docs.search_docs", return_value=[passage]):
-        with patch("main.complete_answer", return_value="补上 email。") as model:
+        with patch("main.complete_answer", return_value={"answer": "补上 email。"}) as model:
             response = TestClient(app).post("/ask/rag", json={"question": question})
 
     assert response.status_code == 200

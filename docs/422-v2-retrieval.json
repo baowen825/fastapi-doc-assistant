@@ -1,0 +1,1935 @@
+[
+  {
+    "case": "body-missing-error",
+    "question": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"error\"],\"msg\":\"Field required\"}]}",
+    "targets": [
+      [
+        "create-your-data-model",
+        "missing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "override-the-default-exception-handlers",
+        "import-pydantics-basemodel"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 30.1
+    },
+    "v1": {
+      "anchors": [
+        "import-pydantics-basemodel",
+        "create-your-data-model",
+        "request-body-path-parameters"
+      ],
+      "ranks": [
+        2
+      ],
+      "all_hit": true,
+      "ms": 19.9
+    },
+    "first_rule": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "create-your-data-model",
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 19.2
+    }
+  },
+  {
+    "case": "query-integer",
+    "question": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}",
+    "targets": [
+      [
+        "query-parameters",
+        "int_parsing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 27.4
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers",
+        "request-body-path-query-parameters"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 26.3
+    },
+    "first_rule": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 22.1
+    }
+  },
+  {
+    "case": "body-string-type",
+    "question": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"error\"],\"msg\":\"Input should be a valid string\",\"input\":8000}]}",
+    "targets": [
+      [
+        "string_type"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 28.3
+    },
+    "v1": {
+      "anchors": [
+        "request-body-path-parameters",
+        "request-body-path-query-parameters",
+        "request-body"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 19.5
+    },
+    "first_rule": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 19.6
+    }
+  },
+  {
+    "case": "body-missing-question",
+    "question": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"question\"],\"msg\":\"Field required\",\"input\":{\"title\":\"sample\"}}]}",
+    "targets": [
+      [
+        "create-your-data-model",
+        "missing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        3
+      ],
+      "all_hit": true,
+      "ms": 23.6
+    },
+    "v1": {
+      "anchors": [
+        "import-pydantics-basemodel",
+        "create-your-data-model",
+        "request-body-path-parameters"
+      ],
+      "ranks": [
+        2
+      ],
+      "all_hit": true,
+      "ms": 18.3
+    },
+    "first_rule": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "create-your-data-model",
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 17.7
+    }
+  },
+  {
+    "case": "query-missing-page",
+    "question": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"page\"],\"msg\":\"Field required\",\"input\":null}]}",
+    "targets": [
+      [
+        "required-query-parameters",
+        "missing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 20.2
+    },
+    "v1": {
+      "anchors": [
+        "optional-parameters",
+        "required-query-parameters",
+        "request-body-path-query-parameters"
+      ],
+      "ranks": [
+        2
+      ],
+      "all_hit": true,
+      "ms": 18.5
+    },
+    "first_rule": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "required-query-parameters",
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 18.0
+    }
+  },
+  {
+    "case": "path-integer",
+    "question": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"article_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}",
+    "targets": [
+      [
+        "override-the-default-exception-handlers",
+        "int_parsing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "override-the-default-exception-handlers",
+        "query-parameter-type-conversion",
+        "required-query-parameters"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 24.5
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        3
+      ],
+      "all_hit": true,
+      "ms": 16.5
+    },
+    "first_rule": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "int_parsing",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 16.5
+    }
+  },
+  {
+    "case": "nested-body-missing",
+    "question": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"customer\",\"email\"],\"msg\":\"Field required\",\"input\":{}}]}",
+    "targets": [
+      [
+        "create-your-data-model",
+        "missing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "create-your-data-model",
+        "query-parameter-type-conversion"
+      ],
+      "ranks": [
+        2
+      ],
+      "all_hit": true,
+      "ms": 22.9
+    },
+    "v1": {
+      "anchors": [
+        "import-pydantics-basemodel",
+        "create-your-data-model",
+        "request-body-path-parameters"
+      ],
+      "ranks": [
+        2
+      ],
+      "all_hit": true,
+      "ms": 19.5
+    },
+    "first_rule": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "create-your-data-model",
+        "missing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 21.2
+    }
+  },
+  {
+    "case": "path-and-body",
+    "question": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"},{\"type\":\"missing\",\"loc\":[\"body\",\"error\"],\"msg\":\"Field required\",\"input\":{\"title\":\"sample\"}}]}",
+    "targets": [
+      [
+        "override-the-default-exception-handlers",
+        "int_parsing"
+      ],
+      [
+        "create-your-data-model",
+        "missing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "override-the-default-exception-handlers",
+        "query-parameter-type-conversion"
+      ],
+      "ranks": [
+        2,
+        null
+      ],
+      "all_hit": false,
+      "ms": 30.3
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        3,
+        null
+      ],
+      "all_hit": false,
+      "ms": 20.8
+    },
+    "first_rule": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1,
+        null
+      ],
+      "all_hit": false,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "missing",
+        "int_parsing"
+      ],
+      "ranks": [
+        2,
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "create-your-data-model",
+        "int_parsing",
+        "missing"
+      ],
+      "ranks": [
+        2,
+        1
+      ],
+      "all_hit": true,
+      "ms": 41.9
+    }
+  },
+  {
+    "case": "only-status",
+    "question": "我的 FastAPI 接口返回了 422。",
+    "targets": [],
+    "raw": {
+      "anchors": [
+        "install-custom-exception-handlers",
+        "results",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 23.4
+    },
+    "v1": {
+      "anchors": [
+        "install-custom-exception-handlers",
+        "results",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 22.4
+    },
+    "first_rule": {
+      "anchors": [],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "install-custom-exception-handlers",
+        "results",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 19.1
+    }
+  },
+  {
+    "case": "only-message",
+    "question": "FastAPI 返回 Field required，具体哪里错了？",
+    "targets": [],
+    "raw": {
+      "anchors": [
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers",
+        "install-custom-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 25.1
+    },
+    "v1": {
+      "anchors": [
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers",
+        "install-custom-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 20.4
+    },
+    "first_rule": {
+      "anchors": [],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers",
+        "install-custom-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 21.8
+    }
+  },
+  {
+    "case": "index-string",
+    "question": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"tags\",1],\"msg\":\"Input should be a valid string\",\"input\":2}]}",
+    "targets": [
+      [
+        "string_type"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 27.8
+    },
+    "v1": {
+      "anchors": [
+        "request-body-path-parameters",
+        "request-body-path-query-parameters",
+        "request-body"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 23.8
+    },
+    "first_rule": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 18.1
+    }
+  },
+  {
+    "case": "object-in-int",
+    "question": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"units\"],\"msg\":\"Input should be a valid integer\",\"input\":{}}]}",
+    "targets": [
+      [
+        "int_type"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 27.0
+    },
+    "v1": {
+      "anchors": [
+        "request-body-path-parameters",
+        "request-body-path-query-parameters",
+        "results"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 19.4
+    },
+    "first_rule": {
+      "anchors": [
+        "int_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "int_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "int_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 24.0
+    }
+  },
+  {
+    "case": "invalid-units",
+    "question": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"units\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}",
+    "targets": [
+      [
+        "int_parsing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers",
+        "required-query-parameters"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 27.8
+    },
+    "v1": {
+      "anchors": [
+        "override-the-default-exception-handlers",
+        "request-body-path-query-parameters",
+        "results"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 23.9
+    },
+    "first_rule": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 18.0
+    }
+  },
+  {
+    "case": "bad-bool",
+    "question": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"active\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}",
+    "targets": [
+      [
+        "bool_parsing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "request-body-path-query-parameters"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 24.5
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "request-body-path-query-parameters"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 30.7
+    },
+    "first_rule": {
+      "anchors": [
+        "bool_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "bool_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "bool_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 21.5
+    }
+  },
+  {
+    "case": "bad-float",
+    "question": "{\"detail\":[{\"type\":\"float_parsing\",\"loc\":[\"query\",\"price\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"no\"}]}",
+    "targets": [
+      [
+        "float_parsing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 25.2
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 27.8
+    },
+    "first_rule": {
+      "anchors": [
+        "float_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "float_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "float_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 25.2
+    }
+  },
+  {
+    "case": "not-list",
+    "question": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"tags\"],\"msg\":\"Input should be a valid list\",\"input\":\"book\"}]}",
+    "targets": [
+      [
+        "list_type"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 26.8
+    },
+    "v1": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 25.1
+    },
+    "first_rule": {
+      "anchors": [
+        "list_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "list_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "list_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 22.9
+    }
+  },
+  {
+    "case": "size-under",
+    "question": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"size\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}",
+    "targets": [
+      [
+        "greater_than_equal"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 30.6
+    },
+    "v1": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 29.5
+    },
+    "first_rule": {
+      "anchors": [
+        "greater_than_equal"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "greater_than_equal"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "greater_than_equal"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 26.4
+    }
+  },
+  {
+    "case": "size-over",
+    "question": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"query\",\"size\"],\"msg\":\"Input should be less than or equal to 100\",\"input\":\"101\",\"ctx\":{\"le\":100}}]}",
+    "targets": [
+      [
+        "less_than_equal"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 30.1
+    },
+    "v1": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 28.8
+    },
+    "first_rule": {
+      "anchors": [
+        "less_than_equal"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "less_than_equal"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "less_than_equal"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 25.6
+    }
+  },
+  {
+    "case": "short-code",
+    "question": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"code\"],\"msg\":\"String should have at least 3 characters\",\"input\":\"X\",\"ctx\":{\"min_length\":3}}]}",
+    "targets": [
+      [
+        "string_too_short"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 25.5
+    },
+    "v1": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "create-your-data-model"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 28.4
+    },
+    "first_rule": {
+      "anchors": [
+        "string_too_short"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "string_too_short"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "string_too_short"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 24.3
+    }
+  },
+  {
+    "case": "extra-key",
+    "question": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"coupon\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1}]}",
+    "targets": [
+      [
+        "extra_forbidden"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 23.5
+    },
+    "v1": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 22.7
+    },
+    "first_rule": {
+      "anchors": [
+        "extra_forbidden"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "extra_forbidden"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "extra_forbidden"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 20.0
+    }
+  },
+  {
+    "case": "nested-and-type",
+    "question": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"buyer\",\"email\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"int_type\",\"loc\":[\"body\",\"units\"],\"msg\":\"Input should be a valid integer\",\"input\":null}]}",
+    "targets": [
+      [
+        "create-your-data-model",
+        "missing"
+      ],
+      [
+        "int_type"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 30.3
+    },
+    "v1": {
+      "anchors": [
+        "import-pydantics-basemodel",
+        "create-your-data-model",
+        "request-body-path-parameters"
+      ],
+      "ranks": [
+        2,
+        null
+      ],
+      "all_hit": false,
+      "ms": 23.3
+    },
+    "first_rule": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1,
+        null
+      ],
+      "all_hit": false,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "int_type",
+        "missing"
+      ],
+      "ranks": [
+        2,
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "int_type",
+        "create-your-data-model",
+        "missing"
+      ],
+      "ranks": [
+        2,
+        1
+      ],
+      "all_hit": true,
+      "ms": 47.5
+    }
+  },
+  {
+    "case": "two-missing",
+    "question": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"page\"],\"msg\":\"Field required\",\"input\":null},{\"type\":\"missing\",\"loc\":[\"body\",\"buyer\",\"email\"],\"msg\":\"Field required\",\"input\":{}}]}",
+    "targets": [
+      [
+        "required-query-parameters",
+        "missing"
+      ],
+      [
+        "create-your-data-model",
+        "missing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "create-your-data-model",
+        "query-parameter-type-conversion"
+      ],
+      "ranks": [
+        1,
+        2
+      ],
+      "all_hit": true,
+      "ms": 32.5
+    },
+    "v1": {
+      "anchors": [
+        "optional-parameters",
+        "required-query-parameters",
+        "request-body-path-query-parameters"
+      ],
+      "ranks": [
+        2,
+        null
+      ],
+      "all_hit": false,
+      "ms": 22.6
+    },
+    "first_rule": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1,
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "missing"
+      ],
+      "ranks": [
+        1,
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "create-your-data-model",
+        "required-query-parameters",
+        "missing"
+      ],
+      "ranks": [
+        2,
+        1
+      ],
+      "all_hit": true,
+      "ms": 52.9
+    }
+  },
+  {
+    "case": "two-indices",
+    "question": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"tags\",0],\"msg\":\"Input should be a valid string\",\"input\":1},{\"type\":\"string_type\",\"loc\":[\"body\",\"tags\",1],\"msg\":\"Input should be a valid string\",\"input\":2}]}",
+    "targets": [
+      [
+        "string_type"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 32.5
+    },
+    "v1": {
+      "anchors": [
+        "request-body-path-parameters",
+        "request-body-path-query-parameters",
+        "request-body"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 21.2
+    },
+    "first_rule": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "string_type"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 23.3
+    }
+  },
+  {
+    "case": "three-places",
+    "question": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"order_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"},{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"active\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"},{\"type\":\"list_type\",\"loc\":[\"body\",\"tags\"],\"msg\":\"Input should be a valid list\",\"input\":1}]}",
+    "targets": [
+      [
+        "override-the-default-exception-handlers",
+        "int_parsing"
+      ],
+      [
+        "bool_parsing"
+      ],
+      [
+        "list_type"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        3,
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 38.8
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        3,
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 21.9
+    },
+    "first_rule": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1,
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "list_type",
+        "int_parsing",
+        "bool_parsing"
+      ],
+      "ranks": [
+        2,
+        3,
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "list_type",
+        "int_parsing",
+        "bool_parsing"
+      ],
+      "ranks": [
+        2,
+        3,
+        1
+      ],
+      "all_hit": true,
+      "ms": 62.9
+    }
+  },
+  {
+    "case": "status-only-2",
+    "question": "422 Unprocessable Content",
+    "targets": [],
+    "raw": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "install-custom-exception-handlers",
+        "handling-errors"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 19.7
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "install-custom-exception-handlers",
+        "handling-errors"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 24.1
+    },
+    "first_rule": {
+      "anchors": [],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "install-custom-exception-handlers",
+        "handling-errors"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 22.2
+    }
+  },
+  {
+    "case": "literal",
+    "question": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"body\",\"category\"],\"msg\":\"Input should be 'book' or 'toy'\",\"input\":\"pen\",\"ctx\":{\"expected\":\"'book' or 'toy'\"}}]}",
+    "targets": [
+      [
+        "literal_error"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "create-your-data-model",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 27.0
+    },
+    "v1": {
+      "anchors": [
+        "required-query-parameters",
+        "create-your-data-model",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 29.8
+    },
+    "first_rule": {
+      "anchors": [],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "request-body-path-parameters",
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 21.1
+    }
+  },
+  {
+    "case": "four-types",
+    "question": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"order_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"},{\"type\":\"float_parsing\",\"loc\":[\"query\",\"price\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"no\"},{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"size\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}},{\"type\":\"string_too_short\",\"loc\":[\"body\",\"code\"],\"msg\":\"String should have at least 3 characters\",\"input\":\"x\",\"ctx\":{\"min_length\":3}}]}",
+    "targets": [
+      [
+        "override-the-default-exception-handlers",
+        "int_parsing"
+      ],
+      [
+        "float_parsing"
+      ],
+      [
+        "greater_than_equal"
+      ],
+      [
+        "string_too_short"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "query-parameter-type-conversion",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        3,
+        null,
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 45.9
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        3,
+        null,
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 18.8
+    },
+    "first_rule": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1,
+        null,
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "string_too_short",
+        "int_parsing",
+        "float_parsing"
+      ],
+      "ranks": [
+        2,
+        3,
+        null,
+        1
+      ],
+      "all_hit": false,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "string_too_short",
+        "int_parsing",
+        "float_parsing"
+      ],
+      "ranks": [
+        2,
+        3,
+        null,
+        1
+      ],
+      "all_hit": false,
+      "ms": 59.6
+    }
+  },
+  {
+    "case": "same-code-mixed",
+    "question": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"order_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"a\"},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"page\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"b\"},{\"type\":\"int_parsing\",\"loc\":[\"body\",\"units\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"bad\"}]}",
+    "targets": [
+      [
+        "int_parsing"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "required-query-parameters",
+        "override-the-default-exception-handlers",
+        "query-parameter-type-conversion"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 37.7
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "request-body-path-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        null
+      ],
+      "all_hit": false,
+      "ms": 25.5
+    },
+    "first_rule": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.1
+    },
+    "rules_only": {
+      "anchors": [
+        "int_parsing"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "int_parsing",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [
+        1
+      ],
+      "all_hit": true,
+      "ms": 72.0
+    }
+  },
+  {
+    "case": "mixed-limits",
+    "question": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"query\",\"size\"],\"msg\":\"Input should be less than or equal to 100\",\"input\":\"980\",\"ctx\":{\"le\":100}},{\"type\":\"string_type\",\"loc\":[\"body\",\"tags\",0],\"msg\":\"Input should be a valid string\",\"input\":null}]}",
+    "targets": [
+      [
+        "less_than_equal"
+      ],
+      [
+        "string_type"
+      ]
+    ],
+    "raw": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "request-body-path-query-parameters"
+      ],
+      "ranks": [
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 33.5
+    },
+    "v1": {
+      "anchors": [
+        "request-body-path-parameters",
+        "request-body-path-query-parameters",
+        "request-body"
+      ],
+      "ranks": [
+        null,
+        null
+      ],
+      "all_hit": false,
+      "ms": 27.3
+    },
+    "first_rule": {
+      "anchors": [
+        "less_than_equal"
+      ],
+      "ranks": [
+        1,
+        null
+      ],
+      "all_hit": false,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [
+        "string_type",
+        "less_than_equal"
+      ],
+      "ranks": [
+        2,
+        1
+      ],
+      "all_hit": true,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "string_type",
+        "less_than_equal"
+      ],
+      "ranks": [
+        2,
+        1
+      ],
+      "all_hit": true,
+      "ms": 47.9
+    }
+  },
+  {
+    "case": "phrase-only",
+    "question": "Input should be a valid integer",
+    "targets": [],
+    "raw": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 22.1
+    },
+    "v1": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 19.0
+    },
+    "first_rule": {
+      "anchors": [],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 0.0
+    },
+    "rules_only": {
+      "anchors": [],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 0.0
+    },
+    "v2": {
+      "anchors": [
+        "query-parameter-type-conversion",
+        "required-query-parameters",
+        "override-the-default-exception-handlers"
+      ],
+      "ranks": [],
+      "all_hit": null,
+      "ms": 20.0
+    }
+  }
+]
