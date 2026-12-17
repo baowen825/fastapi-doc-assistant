@@ -1,0 +1,87 @@
+[
+  {
+    "id": "editor",
+    "question": "VS Code 里写代码怎样获得自动补全和类型提示？",
+    "acceptable": [
+      "editor-support"
+    ]
+  },
+  {
+    "id": "header",
+    "question": "如何给错误响应添加自定义响应头？",
+    "acceptable": [
+      "add-custom-headers"
+    ]
+  },
+  {
+    "id": "query-required",
+    "question": "我希望 URL 查询参数必须填写，该怎么声明？",
+    "acceptable": [
+      "required-query-parameters"
+    ]
+  },
+  {
+    "id": "body-required",
+    "question": "请求体模型里哪些字段可以不传？",
+    "acceptable": [
+      "create-your-data-model"
+    ]
+  },
+  {
+    "id": "bool",
+    "question": "为什么布尔查询参数填 maybe 会出错？",
+    "acceptable": [
+      "query-parameter-type-conversion"
+    ]
+  },
+  {
+    "id": "params",
+    "question": "一个接口可以同时接收请求体、路径参数和查询参数吗？",
+    "acceptable": [
+      "request-body-path-query-parameters"
+    ]
+  },
+  {
+    "id": "schema",
+    "question": "Where do I see my JSON Schema in the automatic API docs?",
+    "acceptable": [
+      "automatic-docs",
+      "results"
+    ]
+  },
+  {
+    "id": "handler",
+    "question": "How to override RequestValidationError handler?",
+    "acceptable": [
+      "override-the-default-exception-handlers"
+    ]
+  },
+  {
+    "id": "new-handler",
+    "question": "怎么为自己定义的异常注册处理函数？",
+    "acceptable": [
+      "install-custom-exception-handlers"
+    ]
+  },
+  {
+    "id": "raise",
+    "question": "How do I raise HTTPException with detail?",
+    "acceptable": [
+      "use-httpexception"
+    ]
+  },
+  {
+    "id": "model",
+    "question": "How to import BaseModel from pydantic?",
+    "acceptable": [
+      "import-pydantics-basemodel"
+    ]
+  },
+  {
+    "id": "optional",
+    "question": "查询参数怎么设置为可选，省略时用 None？",
+    "acceptable": [
+      "optional-parameters"
+    ]
+  }
+]

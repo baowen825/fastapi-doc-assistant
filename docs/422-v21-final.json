@@ -1,0 +1,2125 @@
+{
+  "summary": {
+    "docs": 22,
+    "structured": 26,
+    "insufficient": 4,
+    "clarify": 4,
+    "language": 20,
+    "old_top3": 24,
+    "new_top3": 25,
+    "new_all": 26,
+    "development": {
+      "n": 12,
+      "bm25": {
+        "top1": 10,
+        "top3": 12
+      },
+      "vector": {
+        "top1": 7,
+        "top3": 11
+      },
+      "keep_leaders": {
+        "top1": 9,
+        "top3": 12
+      },
+      "hybrid": {
+        "top1": 9,
+        "top3": 11
+      }
+    },
+    "check": {
+      "n": 8,
+      "bm25": {
+        "top1": 4,
+        "top3": 5
+      },
+      "vector": {
+        "top1": 5,
+        "top3": 6
+      },
+      "keep_leaders": {
+        "top1": 5,
+        "top3": 6
+      },
+      "hybrid": {
+        "top1": 5,
+        "top3": 7
+      }
+    },
+    "combined": {
+      "n": 20,
+      "bm25": {
+        "top1": 14,
+        "top3": 17
+      },
+      "vector": {
+        "top1": 12,
+        "top3": 17
+      },
+      "keep_leaders": {
+        "top1": 14,
+        "top3": 18
+      },
+      "hybrid": {
+        "top1": 14,
+        "top3": 18
+      }
+    },
+    "api": {
+      "requests": 50,
+      "mock_answers": 46,
+      "clarifications": 4
+    }
+  },
+  "cases": [
+    {
+      "case": "body-missing-error",
+      "route": "mixed",
+      "retrieval_ms": 59.45,
+      "old_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "query-integer",
+      "route": "rules",
+      "retrieval_ms": 0.05,
+      "old_top3": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "body-string-type",
+      "route": "rules",
+      "retrieval_ms": 0.05,
+      "old_top3": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "body-missing-question",
+      "route": "mixed",
+      "retrieval_ms": 62.91,
+      "old_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "query-missing-page",
+      "route": "mixed",
+      "retrieval_ms": 60.74,
+      "old_top3": {
+        "anchors": [
+          "required-query-parameters",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "required-query-parameters",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "required-query-parameters",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "path-integer",
+      "route": "rules",
+      "retrieval_ms": 0.04,
+      "old_top3": {
+        "anchors": [
+          "int_parsing",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "nested-body-missing",
+      "route": "mixed",
+      "retrieval_ms": 65.91,
+      "old_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "path-and-body",
+      "route": "mixed",
+      "retrieval_ms": 55.6,
+      "old_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "int_parsing",
+          "missing"
+        ],
+        "ranks": [
+          2,
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "int_parsing",
+          "missing",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          1,
+          2
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "int_parsing",
+          "missing",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          1,
+          2
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "only-status",
+      "route": "clarify",
+      "retrieval_ms": 0.64,
+      "old_top3": {
+        "anchors": [
+          "install-custom-exception-handlers",
+          "results",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [],
+        "covered": null
+      },
+      "new_top3": {
+        "anchors": [],
+        "ranks": [],
+        "covered": null
+      },
+      "new_all": {
+        "anchors": [],
+        "ranks": [],
+        "covered": null
+      }
+    },
+    {
+      "case": "only-message",
+      "route": "clarify",
+      "retrieval_ms": 0.05,
+      "old_top3": {
+        "anchors": [
+          "request-body-path-query-parameters",
+          "override-the-default-exception-handlers",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [],
+        "covered": null
+      },
+      "new_top3": {
+        "anchors": [],
+        "ranks": [],
+        "covered": null
+      },
+      "new_all": {
+        "anchors": [],
+        "ranks": [],
+        "covered": null
+      }
+    },
+    {
+      "case": "index-string",
+      "route": "rules",
+      "retrieval_ms": 0.13,
+      "old_top3": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "object-in-int",
+      "route": "rules",
+      "retrieval_ms": 0.03,
+      "old_top3": {
+        "anchors": [
+          "int_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "int_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "int_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "invalid-units",
+      "route": "rules",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "bad-bool",
+      "route": "rules",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "bool_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "bool_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "bool_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "bad-float",
+      "route": "rules",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "float_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "float_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "float_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "not-list",
+      "route": "rules",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "list_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "list_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "list_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "size-under",
+      "route": "rules",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "greater_than_equal"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "greater_than_equal"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "greater_than_equal"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "size-over",
+      "route": "rules",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "less_than_equal"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "less_than_equal"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "less_than_equal"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "short-code",
+      "route": "rules",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "string_too_short"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "string_too_short"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "string_too_short"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "extra-key",
+      "route": "rules",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "extra_forbidden"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "extra_forbidden"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "extra_forbidden"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "nested-and-type",
+      "route": "mixed",
+      "retrieval_ms": 65.08,
+      "old_top3": {
+        "anchors": [
+          "int_type",
+          "create-your-data-model",
+          "missing"
+        ],
+        "ranks": [
+          2,
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "int_type",
+          "missing",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          2,
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "int_type",
+          "missing",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          2,
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "two-missing",
+      "route": "mixed",
+      "retrieval_ms": 107.03,
+      "old_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "required-query-parameters",
+          "missing"
+        ],
+        "ranks": [
+          2,
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "create-your-data-model",
+          "required-query-parameters",
+          "missing"
+        ],
+        "ranks": [
+          2,
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "create-your-data-model",
+          "required-query-parameters",
+          "missing"
+        ],
+        "ranks": [
+          2,
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "two-indices",
+      "route": "rules",
+      "retrieval_ms": 0.05,
+      "old_top3": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "string_type"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "three-places",
+      "route": "rules",
+      "retrieval_ms": 0.04,
+      "old_top3": {
+        "anchors": [
+          "list_type",
+          "int_parsing",
+          "bool_parsing"
+        ],
+        "ranks": [
+          2,
+          3,
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "bool_parsing",
+          "int_parsing",
+          "list_type"
+        ],
+        "ranks": [
+          2,
+          1,
+          3
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "bool_parsing",
+          "int_parsing",
+          "list_type"
+        ],
+        "ranks": [
+          2,
+          1,
+          3
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "status-only-2",
+      "route": "clarify",
+      "retrieval_ms": 0.07,
+      "old_top3": {
+        "anchors": [
+          "query-parameter-type-conversion",
+          "install-custom-exception-handlers",
+          "handling-errors"
+        ],
+        "ranks": [],
+        "covered": null
+      },
+      "new_top3": {
+        "anchors": [],
+        "ranks": [],
+        "covered": null
+      },
+      "new_all": {
+        "anchors": [],
+        "ranks": [],
+        "covered": null
+      }
+    },
+    {
+      "case": "literal",
+      "route": "rules",
+      "retrieval_ms": 0.03,
+      "old_top3": {
+        "anchors": [
+          "request-body-path-parameters",
+          "request-body-path-query-parameters",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "new_top3": {
+        "anchors": [
+          "literal_error"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "literal_error"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "four-types",
+      "route": "rules",
+      "retrieval_ms": 0.05,
+      "old_top3": {
+        "anchors": [
+          "string_too_short",
+          "int_parsing",
+          "float_parsing"
+        ],
+        "ranks": [
+          2,
+          3,
+          null,
+          1
+        ],
+        "covered": false
+      },
+      "new_top3": {
+        "anchors": [
+          "float_parsing",
+          "greater_than_equal",
+          "int_parsing"
+        ],
+        "ranks": [
+          3,
+          1,
+          2,
+          null
+        ],
+        "covered": false
+      },
+      "new_all": {
+        "anchors": [
+          "float_parsing",
+          "greater_than_equal",
+          "int_parsing",
+          "string_too_short"
+        ],
+        "ranks": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "same-code-mixed",
+      "route": "rules",
+      "retrieval_ms": 0.03,
+      "old_top3": {
+        "anchors": [
+          "int_parsing",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "int_parsing"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "mixed-limits",
+      "route": "rules",
+      "retrieval_ms": 0.03,
+      "old_top3": {
+        "anchors": [
+          "string_type",
+          "less_than_equal"
+        ],
+        "ranks": [
+          2,
+          1
+        ],
+        "covered": true
+      },
+      "new_top3": {
+        "anchors": [
+          "less_than_equal",
+          "string_type"
+        ],
+        "ranks": [
+          1,
+          2
+        ],
+        "covered": true
+      },
+      "new_all": {
+        "anchors": [
+          "less_than_equal",
+          "string_type"
+        ],
+        "ranks": [
+          1,
+          2
+        ],
+        "covered": true
+      }
+    },
+    {
+      "case": "phrase-only",
+      "route": "clarify",
+      "retrieval_ms": 0.02,
+      "old_top3": {
+        "anchors": [
+          "query-parameter-type-conversion",
+          "required-query-parameters",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [],
+        "covered": null
+      },
+      "new_top3": {
+        "anchors": [],
+        "ranks": [],
+        "covered": null
+      },
+      "new_all": {
+        "anchors": [],
+        "ranks": [],
+        "covered": null
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "editor",
+      "question": "VS Code 里写代码怎样获得自动补全和类型提示？",
+      "acceptable": [
+        "editor-support"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "editor-support",
+          "override-the-default-exception-handlers",
+          "results"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "editor-support",
+          "required-query-parameters",
+          "query-parameter-type-conversion"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "editor-support",
+          "required-query-parameters",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "editor-support",
+          "required-query-parameters",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "header",
+      "question": "如何给错误响应添加自定义响应头？",
+      "acceptable": [
+        "add-custom-headers"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "add-custom-headers",
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers",
+          "add-custom-headers"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "install-custom-exception-handlers",
+          "add-custom-headers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          2
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "install-custom-exception-handlers",
+          "add-custom-headers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          2
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "query-required",
+      "question": "我希望 URL 查询参数必须填写，该怎么声明？",
+      "acceptable": [
+        "required-query-parameters"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "query-parameters",
+          "defaults",
+          "required-query-parameters"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "required-query-parameters",
+          "defaults",
+          "multiple-path-and-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "required-query-parameters",
+          "defaults",
+          "query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "required-query-parameters",
+          "defaults",
+          "multiple-path-and-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "body-required",
+      "question": "请求体模型里哪些字段可以不传？",
+      "acceptable": [
+        "create-your-data-model"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "create-your-data-model",
+          "use-the-model",
+          "declare-it-as-a-parameter"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "query-parameter-type-conversion",
+          "request-body-path-parameters",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "keep_leaders": {
+        "anchors": [
+          "use-the-model",
+          "query-parameter-type-conversion",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "use-the-model",
+          "request-body-path-query-parameters",
+          "query-parameter-type-conversion"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      }
+    },
+    {
+      "id": "bool",
+      "question": "为什么布尔查询参数填 maybe 会出错？",
+      "acceptable": [
+        "query-parameter-type-conversion"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "query-parameter-type-conversion",
+          "request-body-path-query-parameters",
+          "request-body"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "query-parameter-type-conversion",
+          "request-body-path-query-parameters",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "query-parameter-type-conversion",
+          "request-body-path-query-parameters",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "query-parameter-type-conversion",
+          "request-body-path-query-parameters",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "params",
+      "question": "一个接口可以同时接收请求体、路径参数和查询参数吗？",
+      "acceptable": [
+        "request-body-path-query-parameters"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "request-body-path-query-parameters",
+          "declare-it-as-a-parameter",
+          "request-body-path-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "multiple-path-and-query-parameters",
+          "request-body-path-parameters",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "request-body-path-query-parameters",
+          "request-body-path-parameters",
+          "multiple-path-and-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "request-body-path-query-parameters",
+          "request-body-path-parameters",
+          "multiple-path-and-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "schema",
+      "question": "Where do I see my JSON Schema in the automatic API docs?",
+      "acceptable": [
+        "automatic-docs",
+        "results"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "automatic-docs",
+          "results",
+          "without-pydantic"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "automatic-docs",
+          "results",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "automatic-docs",
+          "results",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "automatic-docs",
+          "results",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "handler",
+      "question": "How to override RequestValidationError handler?",
+      "acceptable": [
+        "override-the-default-exception-handlers"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "install-custom-exception-handlers",
+          "handling-errors"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "handling-errors",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "handling-errors",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "handling-errors",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "new-handler",
+      "question": "怎么为自己定义的异常注册处理函数？",
+      "acceptable": [
+        "install-custom-exception-handlers"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "install-custom-exception-handlers",
+          "use-httpexception"
+        ],
+        "ranks": [
+          2
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "use-httpexception",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "use-httpexception",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "use-httpexception",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "raise",
+      "question": "How do I raise HTTPException with detail?",
+      "acceptable": [
+        "use-httpexception"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "use-httpexception",
+          "override-the-default-exception-handlers",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "use-httpexception",
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "use-httpexception",
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "use-httpexception",
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "model",
+      "question": "How to import BaseModel from pydantic?",
+      "acceptable": [
+        "import-pydantics-basemodel"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "import-pydantics-basemodel",
+          "install-custom-exception-handlers",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "import-pydantics-basemodel",
+          "request-body-path-parameters",
+          "without-pydantic"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "import-pydantics-basemodel",
+          "request-body-path-parameters",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "import-pydantics-basemodel",
+          "request-body-path-parameters",
+          "create-your-data-model"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "optional",
+      "question": "查询参数怎么设置为可选，省略时用 None？",
+      "acceptable": [
+        "optional-parameters"
+      ],
+      "group": "development",
+      "bm25": {
+        "anchors": [
+          "optional-parameters",
+          "create-your-data-model",
+          "required-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "required-query-parameters",
+          "optional-parameters",
+          "defaults"
+        ],
+        "ranks": [
+          2
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "optional-parameters",
+          "required-query-parameters",
+          "defaults"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "optional-parameters",
+          "required-query-parameters",
+          "defaults"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "optional-fallback",
+      "question": "没有带查询字符串时怎么给参数指定默认值？",
+      "acceptable": [
+        "defaults"
+      ],
+      "group": "check",
+      "bm25": {
+        "anchors": [
+          "required-query-parameters",
+          "create-your-data-model",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "vector": {
+        "anchors": [
+          "required-query-parameters",
+          "optional-parameters",
+          "defaults"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "required-query-parameters",
+          "defaults",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          2
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "required-query-parameters",
+          "defaults",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          2
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "mix-id",
+      "question": "请求里的商品编号放在 URL 路径，商品信息放进 JSON，可以同时处理吗？",
+      "acceptable": [
+        "request-body-path-parameters",
+        "request-body-path-query-parameters"
+      ],
+      "group": "check",
+      "bm25": {
+        "anchors": [
+          "required-query-parameters",
+          "query-parameters",
+          "defaults"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "vector": {
+        "anchors": [
+          "required-query-parameters",
+          "override-the-default-exception-handlers",
+          "multiple-path-and-query-parameters"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "keep_leaders": {
+        "anchors": [
+          "required-query-parameters",
+          "override-the-default-exception-handlers",
+          "query-parameters"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "hybrid": {
+        "anchors": [
+          "required-query-parameters",
+          "override-the-default-exception-handlers",
+          "query-parameters"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      }
+    },
+    {
+      "id": "service",
+      "question": "If a helper raises HTTPException does the rest of my path operation run?",
+      "acceptable": [
+        "use-httpexception"
+      ],
+      "group": "check",
+      "bm25": {
+        "anchors": [
+          "use-httpexception",
+          "override-the-default-exception-handlers",
+          "install-custom-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "use-httpexception",
+          "install-custom-exception-handlers",
+          "defaults"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "use-httpexception",
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "use-httpexception",
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "client",
+      "question": "客户端需要把数据发给后端，request body 到底是什么？",
+      "acceptable": [
+        "request-body"
+      ],
+      "group": "check",
+      "bm25": {
+        "anchors": [
+          "request-body-path-parameters",
+          "request-body",
+          "without-pydantic"
+        ],
+        "ranks": [
+          2
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "request-body",
+          "request-body-path-parameters",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "request-body",
+          "request-body-path-parameters",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "request-body",
+          "request-body-path-parameters",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "errors",
+      "question": "Can I return plain text for request validation errors?",
+      "acceptable": [
+        "override-the-default-exception-handlers"
+      ],
+      "group": "check",
+      "bm25": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "handling-errors",
+          "use-httpexception"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "handling-errors",
+          "query-parameter-type-conversion"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "handling-errors",
+          "use-httpexception"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "override-the-default-exception-handlers",
+          "handling-errors",
+          "use-httpexception"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "param",
+      "question": "I already created a Pydantic Item class. How do I declare it as the endpoint parameter?",
+      "acceptable": [
+        "declare-it-as-a-parameter"
+      ],
+      "group": "check",
+      "bm25": {
+        "anchors": [
+          "declare-it-as-a-parameter",
+          "required-query-parameters",
+          "request-body-path-query-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "declare-it-as-a-parameter",
+          "request-body-path-parameters",
+          "without-pydantic"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "declare-it-as-a-parameter",
+          "results",
+          "request-body-path-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "declare-it-as-a-parameter",
+          "results",
+          "request-body-path-parameters"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "security-header",
+      "question": "能在 404 的返回里附加 X-Error 吗？",
+      "acceptable": [
+        "add-custom-headers"
+      ],
+      "group": "check",
+      "bm25": {
+        "anchors": [
+          "handling-errors",
+          "use-httpexception",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "vector": {
+        "anchors": [
+          "use-httpexception",
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "keep_leaders": {
+        "anchors": [
+          "use-httpexception",
+          "override-the-default-exception-handlers",
+          "handling-errors"
+        ],
+        "ranks": [
+          null
+        ],
+        "covered": false
+      },
+      "hybrid": {
+        "anchors": [
+          "use-httpexception",
+          "override-the-default-exception-handlers",
+          "add-custom-headers"
+        ],
+        "ranks": [
+          3
+        ],
+        "covered": true
+      }
+    },
+    {
+      "id": "custom",
+      "question": "How do I register an exception handler for UnicornException?",
+      "acceptable": [
+        "install-custom-exception-handlers"
+      ],
+      "group": "check",
+      "bm25": {
+        "anchors": [
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers",
+          "use-httpexception"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "vector": {
+        "anchors": [
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers",
+          "handling-errors"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "keep_leaders": {
+        "anchors": [
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers",
+          "use-httpexception"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      },
+      "hybrid": {
+        "anchors": [
+          "install-custom-exception-handlers",
+          "override-the-default-exception-handlers",
+          "use-httpexception"
+        ],
+        "ranks": [
+          1
+        ],
+        "covered": true
+      }
+    }
+  ]
+}

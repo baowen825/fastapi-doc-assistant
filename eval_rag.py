@@ -2,12 +2,13 @@
 import argparse
 import json
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter
 
 from error_hints import RULES, build_search_query, describe_errors, parse_validation_errors, search_targets
-from main import complete_answer, diagnosis_messages
+from main import build_messages, complete_answer
 from search_docs import retrieve, search_docs
 
 DOCS = Path(__file__).resolve().parent / "docs"
@@ -24,6 +25,26 @@ def original_cases():
     if len(cases) != 10:
         raise ValueError("Historical set must contain exactly ten questions.")
     return cases
+
+
+def diagnosis_messages(question, diagnostics, matches):
+    """Use the same task instructions for controlled runs with and without retrieval."""
+    excerpts = []
+    sources = []
+    for number, match in enumerate(matches, start=1):
+        excerpts.append(f"[{number}] {match['title']}\n{match['text']}")
+        source = {
+            "number": number,
+            "title": match["title"],
+            "source_url": match["source_url"],
+        }
+        first_line = match["text"].partition("\n")[0]
+        heading = re.fullmatch(r"#+ (.+) \{ #([\w-]+) \}", first_line)
+        if heading:
+            source["section"] = heading.group(1)
+            source["source_url"] = f"{match['source_url']}#{heading.group(2)}"
+        sources.append(source)
+    return build_messages(question, diagnostics, excerpts), sources
 
 
 def prepare(question, mode):

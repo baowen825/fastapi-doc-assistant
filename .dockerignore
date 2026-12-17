@@ -4,6 +4,9 @@
 !main.py
 !init_db.py
 !error_hints.py
+!evidence.py
+!ranking.py
+!retrieval.py
 !read_sources.py
 !split_document.py
 !build_index.py

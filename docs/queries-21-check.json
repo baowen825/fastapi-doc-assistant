@@ -1,0 +1,59 @@
+[
+  {
+    "id": "optional-fallback",
+    "question": "没有带查询字符串时怎么给参数指定默认值？",
+    "acceptable": [
+      "defaults"
+    ]
+  },
+  {
+    "id": "mix-id",
+    "question": "请求里的商品编号放在 URL 路径，商品信息放进 JSON，可以同时处理吗？",
+    "acceptable": [
+      "request-body-path-parameters",
+      "request-body-path-query-parameters"
+    ]
+  },
+  {
+    "id": "service",
+    "question": "If a helper raises HTTPException does the rest of my path operation run?",
+    "acceptable": [
+      "use-httpexception"
+    ]
+  },
+  {
+    "id": "client",
+    "question": "客户端需要把数据发给后端，request body 到底是什么？",
+    "acceptable": [
+      "request-body"
+    ]
+  },
+  {
+    "id": "errors",
+    "question": "Can I return plain text for request validation errors?",
+    "acceptable": [
+      "override-the-default-exception-handlers"
+    ]
+  },
+  {
+    "id": "param",
+    "question": "I already created a Pydantic Item class. How do I declare it as the endpoint parameter?",
+    "acceptable": [
+      "declare-it-as-a-parameter"
+    ]
+  },
+  {
+    "id": "security-header",
+    "question": "能在 404 的返回里附加 X-Error 吗？",
+    "acceptable": [
+      "add-custom-headers"
+    ]
+  },
+  {
+    "id": "custom",
+    "question": "How do I register an exception handler for UnicornException?",
+    "acceptable": [
+      "install-custom-exception-handlers"
+    ]
+  }
+]

@@ -65,6 +65,7 @@ def rank_for_rule(source, kind, candidates):
 
 
 def retrieve(question, use_error_hints=False):
+    """Frozen V2.0 retrieval used only by eval_rag.py and historical tests."""
     targets = search_targets(question) if use_error_hints else []
     if not targets:
         return search_docs(question)
@@ -95,24 +96,25 @@ def main():
     parser.add_argument("--error-hints", action="store_true", help="从报错 JSON 提取检索线索")
     args = parser.parse_args()
     question = sys.stdin.read().strip() if args.question == "-" else args.question
+    from retrieval import CLARIFICATION, retrieve_evidence, route_query
+
     try:
-        matches = retrieve(question, args.error_hints)
+        plan = route_query(question, args.error_hints)
+        result = retrieve_evidence(question, args.error_hints)
     except (ValueError, FileNotFoundError) as error:
         parser.error(str(error))
 
-    print(f"问题：{question}")
-    if args.error_hints:
-        for query in build_search_queries(question):
-            print(f"检索词：{query}")
-    if not matches:
-        print("文档库为空，请先运行 build_index.py。")
-    for rank, match in enumerate(matches, start=1):
-        heading, _, body = match["text"].partition("\n")
-        preview = " ".join(body.split())[:180]
-        print(f"\n{rank}. {heading.lstrip('#').strip()}")
-        print(f"来源：{match['source_url']}")
-        if preview:
-            print(f"正文预览：{preview}")
+    print(f"路由：{result.route}")
+    for query in plan.queries:
+        print(f"检索词：{query}")
+    if result.route == "clarify":
+        print(CLARIFICATION)
+    elif not result.items:
+        print("文档库中没有可供检索的内容。")
+    for rank, item in enumerate(result.items, start=1):
+        print(f"\n{rank}. {item.metadata.get('section') or item.title}")
+        print(f"来源：{item.source_url or item.id}")
+        print(f"正文预览：{' '.join(item.content.split())[:180]}")
 
 
 if __name__ == "__main__":

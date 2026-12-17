@@ -1,5 +1,4 @@
 import os
-import re
 from dotenv import load_dotenv
 from openai import OpenAI, APITimeoutError, APIConnectionError
 
@@ -7,6 +6,9 @@ import sqlite3
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+
+from evidence import Evidence
+from retrieval import CLARIFICATION, retrieve_evidence
 
 load_dotenv()
 app = FastAPI()
@@ -106,7 +108,6 @@ def complete_answer(messages):
 @app.post("/ask/rag")
 def ask_with_docs(data: RagQuestionInput):
     from error_hints import describe_errors
-    from search_docs import retrieve
 
     question = data.question.strip()
     if not question:
@@ -114,38 +115,39 @@ def ask_with_docs(data: RagQuestionInput):
 
     diagnostics = describe_errors(question)
     try:
-        matches = retrieve(question, data.use_error_hints)
+        retrieved = retrieve_evidence(question, data.use_error_hints)
     except FileNotFoundError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
 
-    if not matches:
+    if retrieved.route == "clarify":
+        return {"answer": CLARIFICATION, "sources": [], "route": "clarify"}
+    if not retrieved.items:
         return {"answer": "文档库中没有可供检索的内容。", "sources": []}
 
-    messages, sources = diagnosis_messages(question, diagnostics, matches)
+    messages, sources = diagnosis_messages(question, diagnostics, retrieved.items)
     result = complete_answer(messages)
     result["sources"] = sources
+    if data.use_error_hints:
+        result["route"] = retrieved.route
     if diagnostics:
         result["diagnostics"] = diagnostics
     return result
 
 
-def diagnosis_messages(question, diagnostics, matches):
-    """Use the same task instructions for controlled runs with and without retrieval."""
-    excerpts = []
-    sources = []
-    for number, match in enumerate(matches, start=1):
-        excerpts.append(f"[{number}] {match['title']}\n{match['text']}")
-        source = {
-            "number": number,
-            "title": match["title"],
-            "source_url": match["source_url"],
-        }
-        first_line = match["text"].partition("\n")[0]
-        heading = re.fullmatch(r"#+ (.+) \{ #([\w-]+) \}", first_line)
-        if heading:
-            source["section"] = heading.group(1)
-            source["source_url"] = f"{match['source_url']}#{heading.group(2)}"
+def diagnosis_messages(question, diagnostics, matches: list[Evidence]):
+    excerpts, sources = [], []
+    for number, item in enumerate(matches, start=1):
+        section = item.metadata.get("section")
+        heading = f"{item.title} · {section}" if section else item.title
+        excerpts.append(f"[{number}] {heading}\n{item.content}")
+        source = {"number": number, "title": item.title, "source_url": item.source_url}
+        if section:
+            source["section"] = section
         sources.append(source)
+    return build_messages(question, diagnostics, excerpts), sources
+
+
+def build_messages(question, diagnostics, excerpts):
     context = "\n\n".join(excerpts)
     question_with_facts = question
     if diagnostics:
@@ -168,7 +170,7 @@ def diagnosis_messages(question, diagnostics, matches):
         },
         {"role": "user", "content": user_text},
     ]
-    return messages, sources
+    return messages
 
 
 frontend_dir = os.getenv("FRONTEND_DIR")
