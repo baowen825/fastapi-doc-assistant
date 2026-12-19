@@ -2,6 +2,10 @@
 !Dockerfile
 !requirements.txt
 !main.py
+!context_budget.py
+!contracts.py
+!order_example.py
+!order_demo.py
 !init_db.py
 !error_hints.py
 !evidence.py

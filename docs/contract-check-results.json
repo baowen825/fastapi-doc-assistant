@@ -1,0 +1,450 @@
+{
+  "groups": {
+    "existing": {
+      "count": 18,
+      "same_decision": 18,
+      "same_fields": 17
+    },
+    "new": {
+      "count": 12,
+      "same_decision": 8,
+      "same_fields": 7
+    }
+  },
+  "cases": [
+    {
+      "case": "index-string",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.tags[1]"
+      ],
+      "fastapi_fields": [
+        "body.tags[1]"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "object-in-int",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.units"
+      ],
+      "fastapi_fields": [
+        "body.units"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "invalid-units",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.units"
+      ],
+      "fastapi_fields": [
+        "body.units"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "bad-bool",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "query.active"
+      ],
+      "fastapi_fields": [
+        "query.active"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "bad-float",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "query.price"
+      ],
+      "fastapi_fields": [
+        "query.price"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "not-list",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.tags"
+      ],
+      "fastapi_fields": [
+        "body.tags"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "size-under",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "query.size"
+      ],
+      "fastapi_fields": [
+        "query.size"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "size-over",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "query.size"
+      ],
+      "fastapi_fields": [
+        "query.size"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "short-code",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.code"
+      ],
+      "fastapi_fields": [
+        "body.code"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "extra-key",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body"
+      ],
+      "fastapi_fields": [
+        "body.coupon"
+      ],
+      "same_decision": true,
+      "same_fields": false
+    },
+    {
+      "case": "nested-and-type",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.buyer.email",
+        "body.units"
+      ],
+      "fastapi_fields": [
+        "body.buyer.email",
+        "body.units"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "two-missing",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.buyer.email",
+        "query.page"
+      ],
+      "fastapi_fields": [
+        "body.buyer.email",
+        "query.page"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "two-indices",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.tags[0]",
+        "body.tags[1]"
+      ],
+      "fastapi_fields": [
+        "body.tags[0]",
+        "body.tags[1]"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "three-places",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.tags",
+        "path.order_id",
+        "query.active"
+      ],
+      "fastapi_fields": [
+        "body.tags",
+        "path.order_id",
+        "query.active"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "literal",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.category"
+      ],
+      "fastapi_fields": [
+        "body.category"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "four-types",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.code",
+        "path.order_id",
+        "query.price",
+        "query.size"
+      ],
+      "fastapi_fields": [
+        "body.code",
+        "path.order_id",
+        "query.price",
+        "query.size"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "same-code-mixed",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.units",
+        "path.order_id",
+        "query.page"
+      ],
+      "fastapi_fields": [
+        "body.units",
+        "path.order_id",
+        "query.page"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "mixed-limits",
+      "group": "existing",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.tags[0]",
+        "query.size"
+      ],
+      "fastapi_fields": [
+        "body.tags[0]",
+        "query.size"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "valid-upper",
+      "group": "new",
+      "static": "passed",
+      "fastapi": 200,
+      "static_fields": [],
+      "fastapi_fields": [],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "valid-lower",
+      "group": "new",
+      "static": "passed",
+      "fastapi": 200,
+      "static_fields": [],
+      "fastapi_fields": [],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "ignored-query-id",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "path.order_id"
+      ],
+      "fastapi_fields": [
+        "path.order_id"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "two-invalid-items",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.tags[1]",
+        "body.tags[2]"
+      ],
+      "fastapi_fields": [
+        "body.tags[1]",
+        "body.tags[2]"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "invalid-email-and-page",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.buyer.email",
+        "query.page"
+      ],
+      "fastapi_fields": [
+        "body.buyer.email",
+        "query.page"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "valid-false-number",
+      "group": "new",
+      "static": "passed",
+      "fastapi": 200,
+      "static_fields": [],
+      "fastapi_fields": [],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "query-boolean-alias",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 200,
+      "static_fields": [
+        "query.active"
+      ],
+      "fastapi_fields": [],
+      "same_decision": false,
+      "same_fields": false
+    },
+    {
+      "case": "query-decimal-integer",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 200,
+      "static_fields": [
+        "query.size"
+      ],
+      "fastapi_fields": [],
+      "same_decision": false,
+      "same_fields": false
+    },
+    {
+      "case": "json-integer-text",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 200,
+      "static_fields": [
+        "body.units"
+      ],
+      "fastapi_fields": [],
+      "same_decision": false,
+      "same_fields": false
+    },
+    {
+      "case": "json-boolean-integer",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 200,
+      "static_fields": [
+        "body.units"
+      ],
+      "fastapi_fields": [],
+      "same_decision": false,
+      "same_fields": false
+    },
+    {
+      "case": "empty-model",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body.buyer",
+        "body.code",
+        "body.tags",
+        "body.units"
+      ],
+      "fastapi_fields": [
+        "body.buyer",
+        "body.code",
+        "body.tags",
+        "body.units"
+      ],
+      "same_decision": true,
+      "same_fields": true
+    },
+    {
+      "case": "price-and-extra",
+      "group": "new",
+      "static": "invalid",
+      "fastapi": 422,
+      "static_fields": [
+        "body",
+        "query.price"
+      ],
+      "fastapi_fields": [
+        "body.gift",
+        "query.price"
+      ],
+      "same_decision": true,
+      "same_fields": false
+    }
+  ]
+}

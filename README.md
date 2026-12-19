@@ -2,6 +2,28 @@
 
 面向 FastAPI 初学者的排障辅助项目，第一阶段聚焦 422 请求校验报错。通过真实开发练习补齐 Python 后端、数据存储、模型 API、异常处理和测试基础。
 
+## 本地演示版 · 2026-12-19
+
+**在已配好环境的 Windows 电脑上，双击 [start_demo.cmd](start_demo.cmd)**，保留启动窗口。默认会打开 [订单请求复测](http://127.0.0.1:8765/#demo)。按 Ctrl+C 可停止。脚本使用项目下的 `.venv`、已构建的 Vue 网页和本地模型缓存，初始化 SQLite 空表时会保留已有记录。
+
+**新克隆的项目**请先按下文手动运行步骤安装 Python 基础依赖，然后在项目目录构建前端。
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+.\start_demo.cmd
+```
+
+演示订单案例和静态校验无需密钥、外部服务器或向量模型。文档问答需要下文中的检索依赖与建库步骤。网页默认在本机处理，手动勾选 DeepSeek 才会将问题、资料和选中的接口约束传给模型。只使用脱敏样本。
+
+| 页面 | 实际行为 |
+| --- | --- |
+| 故障复测 | `GET /ask/demo` 在进程内的 FastAPI 示例接口执行三次请求。修改任一参数后点「复测请求」，`POST /ask/demo` 会重新校验。目的地与方法固定，示例不写订单。 |
+| 排障问答 | `POST /ask/rag` 返回规则或文档、来源排名、预算和耗时。支持本地模式。保存时先预览，再确认写入字段位置和错误类型。 |
+| 接口校验 | `POST /ask/check` 只读解析 OpenAPI 3.x 本地 JSON，选择方法、路径和相关组件，检查脱敏请求。不会连接目标地址。 |
+
+[两分钟演示流程、结果与边界](docs/lab-demo.md) · [静态与实测的逐例对照](docs/contract-check-final.json)
+
 ## V2.1 混合检索与路由
 
 网页会按输入内容选择查找方式。明确的错误码可以直接查 12 条本地规则。需要文档时，BM25 查关键词，E5 和 Chroma 查语义，按两个结果列表中的名次合并、去重。遇到只有 `422` 等信息不足的输入，后端直接请用户补充错误详情，省去一次模型调用。
@@ -27,7 +49,7 @@
 - **后端接口和存储。** `POST /ask` 提供直接问模型的对照，`POST /ask/rag` 提供检索问答。通过 `POST /cases` 和 `GET /cases/{case_id}` 可以写入和查询 SQLite 排障记录。模型连接失败、超时和文档索引缺失各有对应的接口提示。
 - **本地 Docker 交付。** 镜像构建 Vue 网页，FastAPI 在同一个地址提供网页和 API。已在 Docker Desktop 的 Linux 容器中建库，并实测一条 422 报错取得字段诊断、DeepSeek 回答和三个官方文档链接。
 
-当前交付形式是本地 Docker 演示。公网部署、网页端确认保存排障卡和 Agent Skill 是后续扩展。
+第一版曾在本机 Docker 中运行。新版已更新构建清单，实际验证使用 Windows 本机服务。公网部署与 Agent 扩展暂缓。
 
 ## 技术栈
 
@@ -35,7 +57,7 @@ Vue 3、Vite、Python 3.13、FastAPI、Pydantic、SQLite、Chroma、Sentence Tra
 
 ## 使用 Docker 启动网页版
 
-先启动 Docker Desktop 或 Docker Engine，在项目根目录打开终端。首次运行前，在根目录创建 `.env` 并配置 [DeepSeek 密钥](#2-配置-deepseek-密钥)。
+先启动 Docker Desktop 或 Docker Engine，在项目根目录打开终端。仅在需要使用在线生成时配置 [DeepSeek 密钥](#2-配置-deepseek-密钥)。
 
 **首次启动时**，依次构建镜像、初始化检索索引、启动服务。建库会下载官方文档及公开的 E5 模型，并将结果保存到数据卷。
 
@@ -45,7 +67,7 @@ docker compose run --rm -T app sh -c "python /app/read_sources.py && python /app
 docker compose up -d --wait app
 ```
 
-启动后打开 [网页版排障助手](http://127.0.0.1:8000/)，点击「填入示例」，再点「开始排查」。预期结果包含请求体字段 `body.error` 缺失的诊断、修复建议和官方文档出处。[接口测试页](http://127.0.0.1:8000/docs) 可以单独试用 API。
+启动后打开 [网页版排障助手](http://127.0.0.1:8000/)，点击「原始请求」「误改查询参数」「修正路径」，预期本地示例依次返回 422、422 和 200。[接口测试页](http://127.0.0.1:8000/docs) 可以单独试用 API。
 
 **从旧版本更新时**，请执行 `docker compose build app` 和 `docker compose up -d --wait app`，已有的文档片段和向量索引可以复用。
 
@@ -143,6 +165,8 @@ DEEPSEEK_API_KEY=replace_with_your_key
 
 `question` 放问题或错误响应全文。网页发送 `true` 开启 V2.1 路由，省略开关或填写 `false` 沿用原文向量检索。`answer` 是展示给用户的回答，`sources` 是检索到的候选章节，按 `number` 对照回答中的 `[1]`、`[2]` 等编号。对包含结构化 `loc` 和 `type` 的报错，`diagnostics` 给出后端提取的完整字段位置与错误摘要。开启路由时返回 `route`，含义见[路由表](docs/422-v21.md#路由与资料来源)。`clarify` 在本地生成追问，`sources` 为空。两种问答接口在模型提供结束原因时会返回 `finish_reason`，值为 `length` 时回答末尾附截断提示。
 
+本地分析时设置 `"local_only": true`，此时自动开启路由且不调用生成模型。旧 API 调用仍默认发往模型。预算字段 `budget` 默认 3000，范围 600～12000，限制本地估算的输入长度。实际 Token 以模型返回的 `usage` 为准。超过预算时先精简原始报错，保留字段信息和关键规则，文档去重并按剩余空间截取。必要信息放不下时返回 422。
+
 ### 保存排障记录：POST /cases
 
 ```json
@@ -161,7 +185,7 @@ DEEPSEEK_API_KEY=replace_with_your_key
 | 需要文档、找不到向量索引且无可用的替代依据 | 503 | 提示先运行建库脚本 |
 | 调用模型超时 | 504 | 模型响应超时，请稍后重试 |
 
-502、504 是本项目后端根据 SDK 异常返回的状态码，不代表 DeepSeek 一定返回了同样的状态码。当前设置超时为 30 秒、SDK 自动重试次数为 0；密钥错误、账户余额等其他异常尚未单独处理。
+502、504 是本项目后端根据 SDK 异常返回的状态码，不代表 DeepSeek 一定返回了同样的状态码。当前设置超时为 30 秒、SDK 自动重试次数为 0；其他模型 SDK 异常经统一处理后提示改用本地分析。
 
 ## 自动化测试与复现记录
 
@@ -191,6 +215,11 @@ V2.1 测试覆盖统一证据格式、关键词检索、排名合并、错误码
 | --- | --- |
 | `main.py` | FastAPI 路由、输入校验、SQLite 存取、DeepSeek 调用和网页托管 |
 | `frontend/` | Vue 排障页面与 Vite 开发配置 |
+| `start_demo.py`、`start_demo.cmd` | 在本机用同一地址启动 Vue 构建产物和 FastAPI |
+| `context_budget.py` | 约束输入预算，处理长报错和重复资料 |
+| `contracts.py` | 提取局部 OpenAPI 定义和检查请求 |
+| `order_example.py`、`order_demo.py` | 固定目标的订单示例服务和复测入口 |
+| `eval_contracts.py`、`test_workbench.py` | 静态校验对照和工作台回归 |
 | `Dockerfile`、`compose.yaml` | 构建镜像、启动服务和挂载持久化数据卷 |
 | `test_main.py` | 关键接口行为的自动化测试 |
 | `init_db.py` | 创建排障记录表 |
