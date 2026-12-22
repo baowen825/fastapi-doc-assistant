@@ -93,10 +93,15 @@ def ask_for(loc):
 
 
 def propose(error, roots, operation):
+    source, *keys = error.loc
+    old = lookup(roots[source], keys)
+    return propose_field(error, old, field_schema(operation, error.loc), roots)
+
+
+def propose_field(error, old, schema, roots):
+    """Apply the same rules to an imported request or one observed field."""
     loc, kind = error.loc, error.type
     source, *keys = loc
-    old = lookup(roots[source], keys)
-    schema = field_schema(operation, loc)
     constraints = {k: schema[k] for k in LIMITS if k in schema}
     item = {"target": loc, "type": kind, "action": "ask_user", "constraints": constraints,
             "instruction": ask_for(loc), "reason": "请核对原始 422 和对应接口的字段声明。"}

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=70.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fastapi-assistant-local"
+version = "2.5.1"
+description = "Opt-in, local-only validation diagnostics for the FastAPI workbench"
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.115", "pydantic>=2.9"]
+
+[tool.setuptools]
+packages = ["fastapi_assistant"]

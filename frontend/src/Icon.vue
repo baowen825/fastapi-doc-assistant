@@ -1,6 +1,7 @@
 <script setup>
 defineProps({ name: String })
 const lines = {
+  plug: 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8M12 18v4M4 8h16',
   history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2',
   beaker: 'M8 3h8M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8',
   scan: 'M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M2 12h20M8 8h8M8 16h4',

@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import OrderDemo from './OrderDemo.vue'
+import PluginInbox from './PluginInbox.vue'
 import Diagnosis from './Diagnosis.vue'
 import CaseHistory from './CaseHistory.vue'
 import CurlImport from './CurlImport.vue'
@@ -11,7 +12,7 @@ import './workbench.css'
 
 const pages = {
   demo: ['故障复测', 'beaker'], import: ['请求导入', 'file'], ask: ['排障问答', 'scan'],
-  schema: ['接口校验', 'code'], history: ['排障记录', 'history'],
+  schema: ['接口校验', 'code'], history: ['排障记录', 'history'], plugin: ['最近故障', 'plug'],
 }
 const caseId = ref('')
 const inspection = ref(0)
@@ -93,6 +94,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
     </section>
     <section v-show="tab === 'ask'"><Diagnosis :key="inspection" :form="form" :active="tab === 'ask'"/></section>
     <section v-show="tab === 'schema'"><ContractPanel :form="form" :fixture="fixture" @sample="setSample"/></section>
+    <PluginInbox v-if="tab === 'plugin'" @inspect="inspect"/>
     <CaseHistory v-if="tab === 'history'" :key="caseId" :case-id="caseId" @inspect="inspect"/>
   </main>
 </template>

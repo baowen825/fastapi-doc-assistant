@@ -27,7 +27,8 @@ button:disabled{opacity:.54;cursor:not-allowed}
 .brand b{font:600 17px "Microsoft YaHei",sans-serif;letter-spacing:0}
 .logo{display:grid;place-items:center;width:35px;height:35px;background:var(--teal);border-radius:10px;color:white;margin-right:3px}
 .logo .icon{width:25px;height:25px}
-nav{display:flex;height:100%;gap:32px}
+nav{display:flex;height:100%;gap:clamp(12px,1.6vw,22px)}
+.bar a{white-space:nowrap}
 nav a{color:var(--muted);font-weight:600;border-bottom:3px solid transparent;padding:4px 3px 0}
 nav a[aria-current],nav a:hover{color:var(--teal);border-bottom-color:var(--teal);text-decoration:none}
 .docs,small,.subtle,.note,summary,.option,details p{color:var(--muted);font-size:13px}
@@ -134,15 +135,17 @@ input::file-selector-button{padding:7px 12px;border:0;border-radius:5px;backgrou
   .bottom details[open]+button{position:static}
   .pending{padding:34px 5px}.row{gap:6px}
 }
-@media(min-width:761px) and (max-width:900px){
+@media(min-width:761px) and (max-width:970px){
+  nav .icon{display:none}
   nav{gap:11px}nav a{gap:4px;font-size:14px}
   .brand b{display:none}
 }
-@media(max-width:560px){
+@media(max-width:640px){
   nav .icon{display:none}
   nav a{font-size:13px}
 }
-@media(max-width:370px){
+@media(max-width:380px){
+  nav{display:grid;grid-template-columns:repeat(3,1fr)}
   .timeline button{font-size:12px}.problem .row{align-items:flex-start;flex-direction:column}
   nav a{font-size:12px;padding-inline:0}
   .actions{flex-wrap:wrap}.fieldName{font-size:13px}

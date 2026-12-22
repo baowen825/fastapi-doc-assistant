@@ -6,6 +6,8 @@
 
 **在已配好环境的 Windows 电脑上，双击 [start_demo.cmd](start_demo.cmd)**，保留启动窗口。默认会打开 [订单请求复测](http://127.0.0.1:8765/#demo)。按 Ctrl+C 可停止。脚本使用项目下的 `.venv`、已构建的 Vue 网页和本地模型缓存，初始化 SQLite 空表时会保留已有记录。
 
+**V2.5.1 本机插件**　双击 [start_plugin_demo.cmd](start_plugin_demo.cmd) 进入[最近故障](http://127.0.0.1:8765/#plugin)，点「触发 3 次订单故障」。三次原始 422 正文完全相同，切换记录可以看到未提供编号、候选 `123` 和候选 `456` 的区别。普通[排障问答](http://127.0.0.1:8765/#ask)仍可单独使用。两个启动入口共用本机服务。[安装、配对、采集范围及验证](docs/plugin.md)
+
 **新克隆的项目**请先按下文手动运行步骤安装 Python 基础依赖，然后在项目目录构建前端。
 
 ```powershell
@@ -20,6 +22,7 @@ npm.cmd --prefix frontend run build
 | --- | --- |
 | 故障复测 | `GET /ask/demo` 在进程内的 FastAPI 示例接口执行三次请求。修改任一参数后点「复测请求」，`POST /ask/demo` 会重新校验。目的地与方法固定，示例不写订单。 |
 | 排障问答 | `POST /ask/rag` 返回规则或文档、来源排名、预算和耗时。支持本地模式。保存时先预览，再确认写入字段位置和错误类型。 |
+| 最近故障 | 通过本机插件查看同一次请求的字段、约束和候选来源，也可运行三条订单示例。临时记录按项目隔离。 |
 | 请求导入 | 解析 Bash curl 或 422 JSON。确认改动后生成副本，比较校验结果，导出 curl 和 Python 示例。 |
 | 接口校验 | `POST /ask/check` 只读解析 OpenAPI 3.x 本地 JSON，选择方法、路径和相关组件，检查脱敏请求。不会连接目标地址。 |
 | 排障记录 | 手动记录修复方法，确认复测通过后供本机查阅。再次分析相同错误时，会在官方资料之外单独显示历史方法。 |
@@ -273,7 +276,9 @@ V2.1 测试覆盖统一证据格式、关键词检索、排名合并、错误码
 | `repair.py`、`repair_copy.py` | 字段建议、确认检查、生成副本和本地复测 |
 | `frontend/src/RepairPanel.vue`、`RepairCopy.vue`、`exportSample.js` | 编辑候选值、确认、对比结果与两种导出示例 |
 | `frontend/src/curlImport.js`、`frontend/tests/curlImport.test.js` | 本地解析 curl、遮盖敏感值与导入边界测试 |
-| `start_demo.py`、`start_demo.cmd` | 在本机用同一地址启动 Vue 构建产物和 FastAPI |
+| `start_demo.py`、`start_demo.cmd`、`start_plugin_demo.cmd` | 在本机用同一地址启动 Vue 和 FastAPI，选择普通或插件入口 |
+| `fastapi_assistant/`、`pyproject.toml` | 可单独安装的 FastAPI 校验异常采集插件 |
+| `plugin_inbox.py` | 负责本机配对、临时故障以及隔离订单演示 |
 | `context_budget.py` | 约束输入预算，处理长报错和重复资料 |
 | `contracts.py` | 提取局部 OpenAPI 定义和检查请求 |
 | `order_example.py`、`order_demo.py` | 固定目标的订单示例服务和复测入口 |
