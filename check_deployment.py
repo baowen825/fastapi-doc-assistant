@@ -58,6 +58,27 @@ def check(port, with_index):
         require(report["status"] == ("invalid" if expected else "passed"), "Wrong static status")
     print("OK  OpenAPI and local replay: size=101 rejected, size=100 accepted")
 
+    sample = stages[1]
+    original = {
+        "method": "POST", "path": sample["url"].split("?")[0],
+        "query": sample["query"], "body": sample["body"], "document": demo["document"],
+        "detail": [{"loc": ["path", "order_id"], "type": "int_parsing"}],
+    }
+    proposal = json.loads(request("/ask/repair", original))
+    item, = proposal["suggestions"]
+    require(proposal["mode"] == "local" and item.get("candidate") == "123", "Missing local candidate")
+    change = {key: item[key] for key in ("target", "state", "old")}
+    change.update(confirmed=True, value=item["candidate"])
+    repaired = json.loads(request("/ask/repair/copy", {
+        "original": original, "changes": [change], "demo": True,
+    }))
+    require(repaired["copy"]["path"] == "/orders/123" and
+            repaired["copy"]["query"] == original["query"], "Wrong order copy")
+    require(repaired["static"]["after"]["status"] == "passed" and
+            [repaired["replay"][k]["status"] for k in ("before", "after")] == [422, 200],
+            "Unexpected repair verification")
+    print("OK  local repair: confirmed path only, copy passed static check and replay 422 -> 200")
+
     if not with_index:
         print("SKIP  hybrid retrieval (--skip-index)")
         return

@@ -3,12 +3,16 @@ import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import OrderDemo from './OrderDemo.vue'
 import Diagnosis from './Diagnosis.vue'
 import CaseHistory from './CaseHistory.vue'
+import CurlImport from './CurlImport.vue'
 import ContractPanel from './ContractPanel.vue'
 import Icon from './Icon.vue'
 import { api, pretty } from './api.js'
 import './workbench.css'
 
-const pages = { demo: ['故障复测', 'beaker'], ask: ['排障问答', 'scan'], schema: ['接口校验', 'code'], history: ['排障记录', 'history'] }
+const pages = {
+  demo: ['故障复测', 'beaker'], import: ['请求导入', 'file'], ask: ['排障问答', 'scan'],
+  schema: ['接口校验', 'code'], history: ['排障记录', 'history'],
+}
 const caseId = ref('')
 const inspection = ref(0)
 const tab = ref('demo')
@@ -34,6 +38,17 @@ function setSample(row) {
 
 function checkExample(row) {
   setSample(row)
+  location.hash = 'schema'
+}
+
+function checkImport(preview) {
+  form.method = preview.method
+  form.path = preview.path
+  form.request = pretty(preview.request)
+  // Never apply the built-in order constraints to a different service.
+  if (preview.sample) form.spec = pretty(fixture.value.document)
+  else if (fixture.value && form.spec === pretty(fixture.value.document)) form.spec = ''
+  form.attach = false
   location.hash = 'schema'
 }
 
@@ -72,6 +87,9 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
         @check="checkExample" />
       <div v-else-if="loadError" class="error" role="alert">{{ loadError }} <button @click="loadDemo">重试</button></div>
       <p v-else class="note" role="status">正在本地复现订单请求…</p>
+    </section>
+    <section v-show="tab === 'import'">
+      <CurlImport :fixture="fixture" @check="checkImport" @inspect="inspect"/>
     </section>
     <section v-show="tab === 'ask'"><Diagnosis :key="inspection" :form="form" :active="tab === 'ask'"/></section>
     <section v-show="tab === 'schema'"><ContractPanel :form="form" :fixture="fixture" @sample="setSample"/></section>

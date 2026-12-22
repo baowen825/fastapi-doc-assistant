@@ -168,7 +168,7 @@ def parameter_value(value, schema):
     return value
 
 
-def validate_sample(spec: ContractInput, sample: RequestSample):
+def validate_sample(spec: ContractInput, sample: RequestSample, *, skip_headers=False):
     op, path, skipped = read_operation(spec)
     supplied = {"path":path, "query":sample.query,
                 "header":{key.lower():val for key,val in sample.headers.items()}}
@@ -195,6 +195,10 @@ def validate_sample(spec: ContractInput, sample: RequestSample):
         where, key = param["in"], param["name"]
         field = where + "." + key
         if where == "header":
+            if skip_headers:
+                if "请求头" not in skipped:
+                    skipped.append("请求头")
+                continue
             key = key.lower()
         if key not in supplied[where]:
             if param["required"]:

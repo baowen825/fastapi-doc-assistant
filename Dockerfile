@@ -27,7 +27,7 @@ RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --home-dir /app/data --no-create-home app \
     && mkdir /app/data \
     && chown app:app /app/data
-COPY main.py case_history.py context_budget.py contracts.py order_example.py order_demo.py init_db.py error_hints.py evidence.py ranking.py retrieval.py read_sources.py split_document.py build_index.py search_docs.py ./
+COPY main.py case_history.py repair.py repair_copy.py context_budget.py contracts.py order_example.py order_demo.py init_db.py error_hints.py evidence.py ranking.py retrieval.py read_sources.py split_document.py build_index.py search_docs.py ./
 COPY --chown=app:app data/sources.json ./data/
 COPY --from=frontend /build/dist ./site/
 

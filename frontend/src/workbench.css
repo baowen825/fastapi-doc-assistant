@@ -134,13 +134,18 @@ input::file-selector-button{padding:7px 12px;border:0;border-radius:5px;backgrou
   .bottom details[open]+button{position:static}
   .pending{padding:34px 5px}.row{gap:6px}
 }
-@media(max-width:510px){
+@media(min-width:761px) and (max-width:900px){
+  nav{gap:11px}nav a{gap:4px;font-size:14px}
+  .brand b{display:none}
+}
+@media(max-width:560px){
   nav .icon{display:none}
   nav a{font-size:13px}
 }
 @media(max-width:370px){
   .timeline button{font-size:12px}.problem .row{align-items:flex-start;flex-direction:column}
-  nav .icon{display:none}.actions{flex-wrap:wrap}.fieldName{font-size:13px}
+  nav a{font-size:12px;padding-inline:0}
+  .actions{flex-wrap:wrap}.fieldName{font-size:13px}
 }
 @media(min-width:981px) and (max-height:820px){
   main{padding-top:20px}.intro{margin-bottom:16px}.timeline{margin-bottom:15px}

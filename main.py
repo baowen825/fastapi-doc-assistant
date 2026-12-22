@@ -15,6 +15,8 @@ from contracts import ContractInput, CheckInput, read_operation, validate_sample
 from order_demo import router as demo_router
 from evidence import Evidence
 from retrieval import CLARIFICATION, retrieve_evidence
+from repair import RepairInput, suggest_repairs
+from repair_copy import CopyInput, build_copy
 
 load_dotenv()
 app = FastAPI()
@@ -93,6 +95,22 @@ def complete_answer(messages):
             status_code=502,
             detail="模型服务或密钥配置暂不可用，请改用本地分析。",
         ) from None
+
+
+@app.post("/ask/repair")
+def suggest_request_changes(data: RepairInput):
+    try:
+        return suggest_repairs(data, complete_answer)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/ask/repair/copy")
+def make_request_copy(data: CopyInput):
+    try:
+        return build_copy(data)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @app.post("/ask/check")
