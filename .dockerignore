@@ -2,6 +2,7 @@
 !Dockerfile
 !requirements.txt
 !main.py
+!case_history.py
 !context_budget.py
 !contracts.py
 !order_example.py

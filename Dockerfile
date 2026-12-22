@@ -27,7 +27,7 @@ RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --home-dir /app/data --no-create-home app \
     && mkdir /app/data \
     && chown app:app /app/data
-COPY main.py context_budget.py contracts.py order_example.py order_demo.py init_db.py error_hints.py evidence.py ranking.py retrieval.py read_sources.py split_document.py build_index.py search_docs.py ./
+COPY main.py case_history.py context_budget.py contracts.py order_example.py order_demo.py init_db.py error_hints.py evidence.py ranking.py retrieval.py read_sources.py split_document.py build_index.py search_docs.py ./
 COPY --chown=app:app data/sources.json ./data/
 COPY --from=frontend /build/dist ./site/
 
@@ -36,4 +36,5 @@ WORKDIR /app/data
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
     CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
-CMD ["sh", "-c", "python /app/init_db.py && exec uvicorn main:app --host 0.0.0.0 --port 8000"]
+# Only the indexing command downloads E5. Web requests use the volume cache.
+CMD ["sh", "-c", "python /app/init_db.py && exec env HF_HUB_OFFLINE=1 uvicorn main:app --host 0.0.0.0 --port 8000"]

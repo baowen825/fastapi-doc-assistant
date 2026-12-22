@@ -2,19 +2,24 @@
 import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import OrderDemo from './OrderDemo.vue'
 import Diagnosis from './Diagnosis.vue'
+import CaseHistory from './CaseHistory.vue'
 import ContractPanel from './ContractPanel.vue'
 import Icon from './Icon.vue'
 import { api, pretty } from './api.js'
 import './workbench.css'
 
-const pages = { demo: ['故障复测', 'beaker'], ask: ['排障问答', 'scan'], schema: ['接口校验', 'code'] }
+const pages = { demo: ['故障复测', 'beaker'], ask: ['排障问答', 'scan'], schema: ['接口校验', 'code'], history: ['排障记录', 'history'] }
+const caseId = ref('')
+const inspection = ref(0)
 const tab = ref('demo')
 const fixture = ref(null)
 const loadError = ref('')
 const form = reactive({ spec: '', path: '', method: 'POST', request: '', question: '', attach: false })
 
 function navigate() {
-  const key = location.hash.slice(1)
+  const history = location.hash.match(/^#history\/([1-9]\d*)$/)
+  caseId.value = history ? history[1] : ''
+  const key = history ? 'history' : location.hash.slice(1)
   tab.value = Object.hasOwn(pages, key) ? key : 'demo'
   window.scrollTo(0, 0)
 }
@@ -33,6 +38,7 @@ function checkExample(row) {
 }
 
 function inspect(row) {
+  inspection.value++
   form.question = pretty(row.response)
   form.attach = false
   location.hash = 'ask'
@@ -67,7 +73,8 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
       <div v-else-if="loadError" class="error" role="alert">{{ loadError }} <button @click="loadDemo">重试</button></div>
       <p v-else class="note" role="status">正在本地复现订单请求…</p>
     </section>
-    <section v-show="tab === 'ask'"><Diagnosis :form="form"/></section>
+    <section v-show="tab === 'ask'"><Diagnosis :key="inspection" :form="form" :active="tab === 'ask'"/></section>
     <section v-show="tab === 'schema'"><ContractPanel :form="form" :fixture="fixture" @sample="setSample"/></section>
+    <CaseHistory v-if="tab === 'history'" :key="caseId" :case-id="caseId" @inspect="inspect"/>
   </main>
 </template>

@@ -14,7 +14,7 @@ ERRORS = {
 }
 
 
-def parse_validation_errors(raw_input):
+def parse_validation_errors(raw_input, *, require_all=False):
     """Read structured FastAPI errors and keep the full location of each item."""
     try:
         payload = json.loads(raw_input)
@@ -34,6 +34,8 @@ def parse_validation_errors(raw_input):
             continue
         if loc[0] in LOCATIONS and isinstance(item.get("type"), str):
             errors.append(item)
+    if require_all and len(errors) != len(items):
+        return []
     return errors
 
 

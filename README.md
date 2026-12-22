@@ -2,7 +2,7 @@
 
 面向 FastAPI 初学者的排障辅助项目，第一阶段聚焦 422 请求校验报错。通过真实开发练习补齐 Python 后端、数据存储、模型 API、异常处理和测试基础。
 
-## 本地演示版 · 2026-12-19
+## 本地演示版
 
 **在已配好环境的 Windows 电脑上，双击 [start_demo.cmd](start_demo.cmd)**，保留启动窗口。默认会打开 [订单请求复测](http://127.0.0.1:8765/#demo)。按 Ctrl+C 可停止。脚本使用项目下的 `.venv`、已构建的 Vue 网页和本地模型缓存，初始化 SQLite 空表时会保留已有记录。
 
@@ -21,8 +21,20 @@ npm.cmd --prefix frontend run build
 | 故障复测 | `GET /ask/demo` 在进程内的 FastAPI 示例接口执行三次请求。修改任一参数后点「复测请求」，`POST /ask/demo` 会重新校验。目的地与方法固定，示例不写订单。 |
 | 排障问答 | `POST /ask/rag` 返回规则或文档、来源排名、预算和耗时。支持本地模式。保存时先预览，再确认写入字段位置和错误类型。 |
 | 接口校验 | `POST /ask/check` 只读解析 OpenAPI 3.x 本地 JSON，选择方法、路径和相关组件，检查脱敏请求。不会连接目标地址。 |
+| 排障记录 | 手动记录修复方法，确认复测通过后供本机查阅。再次分析相同错误时，会在官方资料之外单独显示历史方法。 |
 
 [两分钟演示流程、结果与边界](docs/lab-demo.md) · [静态与实测的逐例对照](docs/contract-check-final.json)
+
+### 用一次订单复测试试历史记录
+
+1. 在「故障复测」选「02 误改查询参数」，点「分析报错」和「本地分析」。检查保存预览，确认后再写入本机。
+2. 返回订单页，把路径中的订单编号改为 `123`，清空附加编号并复测。确认这次模拟订单请求通过后，到「排障记录」选刚保存的条目。
+3. 在「修复方法」中记录自己改了什么，勾选「我已复测」并保存。点「重新分析」再点「本地分析」，右侧会出现「上次的修复方法」。
+4. 把输入中的 `"path"` 改成 `"query"` 再分析。虽然字段同名，位置已经改变，刚才的方法不会出现。
+
+- 笔记存放在本机 SQLite 的 `case_resolutions` 表中。网页仅在你点击保存后写入。更改笔记会取消复测勾选，保存未确认的笔记会停止推荐该条。尚未保存的草稿仅在当前网页切换标签时保留，刷新后丢失。
+- 系统按整组 `loc` 和 `type` 精确匹配。报错顺序可以不同，数组下标和字段层级必须一致。纯文本记录只供查阅。不同接口可能有相同的报错，请先对照当前接口再决定是否采用。这里的复测由用户确认，系统不替用户执行修复。
+- 推荐独立于模型调用，修复笔记不会拼进提示词。不要填写凭据和个人信息。当前版本面向个人本机使用，没有账号隔离。
 
 ## V2.1 混合检索与路由
 
@@ -49,7 +61,7 @@ npm.cmd --prefix frontend run build
 - **后端接口和存储。** `POST /ask` 提供直接问模型的对照，`POST /ask/rag` 提供检索问答。通过 `POST /cases` 和 `GET /cases/{case_id}` 可以写入和查询 SQLite 排障记录。模型连接失败、超时和文档索引缺失各有对应的接口提示。
 - **本地 Docker 交付。** 镜像构建 Vue 网页，FastAPI 在同一个地址提供网页和 API。已在 Docker Desktop 的 Linux 容器中建库，并实测一条 422 报错取得字段诊断、DeepSeek 回答和三个官方文档链接。
 
-第一版曾在本机 Docker 中运行。新版已更新构建清单，实际验证使用 Windows 本机服务。公网部署与 Agent 扩展暂缓。
+**2026-12-20 Docker 验收**　新版使用独立空数据卷构建并启动。已在浏览器验证订单复测和本地混合检索，重建容器后仍可读取测试记录并检索。另在禁网容器中用已有模型缓存和索引副本验证了两路检索。本轮没有调用 DeepSeek，也未部署到公网。
 
 ## 技术栈
 
@@ -68,6 +80,16 @@ docker compose up -d --wait app
 ```
 
 启动后打开 [网页版排障助手](http://127.0.0.1:8000/)，点击「原始请求」「误改查询参数」「修正路径」，预期本地示例依次返回 422、422 和 200。[接口测试页](http://127.0.0.1:8000/docs) 可以单独试用 API。
+
+**验收当前容器**。在 PowerShell 里执行以下命令。脚本使用容器内的 Python，访问容器自己的 8000 端口，无需在 Windows 安装 Python 依赖。
+
+```powershell
+Get-Content -Raw -Encoding UTF8 .\check_deployment.py | docker compose exec -T app python -
+```
+
+[检查脚本](check_deployment.py) 验证首页、Vue 静态资源、三次订单复测、OpenAPI 校验和本地混合检索。它检查返回的排名里是否同时有 BM25 和向量结果。即使关键词检索还能返回资料，缺少向量结果也会报错。检查不会写入排障记录或调用 DeepSeek。
+
+只体验订单复测时可以跳过建库，直接构建并启动服务，检查命令末尾改为 `python - --skip-index`。完整混合检索需要先建库。首次建库需要联网下载公开文档和模型，应用进程只从数据卷加载已缓存的 E5。若迁移时丢失了模型缓存，重新执行上面的建库命令，再重启服务。
 
 **从旧版本更新时**，请执行 `docker compose build app` 和 `docker compose up -d --wait app`，已有的文档片段和向量索引可以复用。
 
@@ -112,7 +134,7 @@ DEEPSEEK_API_KEY=replace_with_your_key
 
 ### 3. 初始化数据库
 
-首次运行或还没有 `cases` 表时执行：
+首次使用或从只有 `cases` 表的旧版升级时，运行以下命令。桌面启动器与 Docker 容器会自动执行这一步。
 
 ```powershell
 .\.venv\Scripts\python.exe init_db.py
@@ -175,6 +197,12 @@ DEEPSEEK_API_KEY=replace_with_your_key
 
 成功时返回 `id`、`title`、`error`。记下实际编号，再用 `GET /cases/{case_id}` 查询。
 
+### 本机修复笔记
+
+- `GET /cases?limit=20` 按编号倒序列出摘要，用 `next_before` 作为下一页的 `before`，或用 `case_id` 精确查找。列表不返回原始报错内容。
+- `PUT /cases/{case_id}/resolution` 保存笔记，例如 `{"note":"改正路径中的订单编号后复测通过","verified":true}`。将 `verified` 设为 `false` 可保留笔记并撤回复测确认。
+- `POST /cases/matches` 只接收位置和错误类型，例如 `{"detail":[{"loc":["path","order_id"],"type":"int_parsing"}]}`。最多返回最近确认的三条匹配笔记。
+
 ### 错误响应
 
 | 情况 | HTTP 状态码 | 提示 |
@@ -213,7 +241,8 @@ V2.1 测试覆盖统一证据格式、关键词检索、排名合并、错误码
 
 | 文件 | 用途 |
 | --- | --- |
-| `main.py` | FastAPI 路由、输入校验、SQLite 存取、DeepSeek 调用和网页托管 |
+| `main.py` | FastAPI 路由、输入校验、DeepSeek 调用和网页托管 |
+| `case_history.py`、`init_db.py` | SQLite 记录、修复笔记、复测状态和同类报错匹配 |
 | `frontend/` | Vue 排障页面与 Vite 开发配置 |
 | `start_demo.py`、`start_demo.cmd` | 在本机用同一地址启动 Vue 构建产物和 FastAPI |
 | `context_budget.py` | 约束输入预算，处理长报错和重复资料 |

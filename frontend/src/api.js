@@ -1,6 +1,14 @@
-export async function api(path, payload) {
-  const res = await fetch('/ask/' + path, payload === undefined ? {} : {
-    method: 'POST',
+export function api(path, payload) {
+  return request('/ask/' + path, payload)
+}
+
+export function casesApi(path, payload, method) {
+  return request('/cases' + path, payload, method)
+}
+
+async function request(url, payload, method = 'POST') {
+  const res = await fetch(url, payload === undefined ? {cache:'no-store'} : {
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })

@@ -1,9 +1,10 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import Icon from './Icon.vue'
-import { api, contract, pretty } from './api.js'
+import { api, casesApi, contract, pretty } from './api.js'
+import PreviousFixes from './PreviousFixes.vue'
 
-const props = defineProps({ form: Object })
+const props = defineProps({ form: Object, active: Boolean })
 const sample = pretty({ detail:[{ loc:['body','error'],type:'missing',msg:'Field required' }] })
 const routes = { rules:'错误码规则', mixed:'规则与文档', hybrid:'关键词与向量', clarify:'补充信息' }
 const online = ref(false)
@@ -15,9 +16,10 @@ const confirming = ref(false)
 const saving = ref(false)
 const saved = ref(null)
 const saveError = ref('')
+const fields = computed(() => (result.value?.diagnostics || []).map(({type, loc}) => ({type, loc})))
 const record = computed(() => ({
   title: '422 · ' + (result.value?.diagnostics?.[0]?.loc?.join('.') || '参数校验'),
-  error: pretty({detail: (result.value?.diagnostics || []).map(({type, loc}) => ({type, loc}))}),
+  error: pretty({detail: fields.value}),
 }))
 function clearSaved() {
   saved.value = null
@@ -30,11 +32,7 @@ async function save() {
   saving.value = true
   saveError.value = ''
   try {
-    const response = await fetch('/cases', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(record.value),
-    })
-    if (!response.ok) throw new Error()
-    const data = await response.json()
+    const data = await casesApi('', record.value)
     if (result.value === current) saved.value = data.id
   } catch {
     if (result.value === current) saveError.value = '保存失败，请确认已初始化本地数据库。'
@@ -102,6 +100,8 @@ async function submit() {
       <p v-else-if="failure" role="alert" class="error">{{ failure }}</p>
       <template v-else-if="result">
         <p class="answer">{{ result.answer }}</p>
+        <p v-if="result.incomplete_diagnostics" class="note">部分报错未能识别。为避免误匹配，已跳过记录保存和历史推荐。</p>
+        <PreviousFixes v-else-if="active && fields.length" :fields="fields"/>
         <p v-if="result.endpoint" class="note">所选接口 {{ result.endpoint }}</p>
         <p v-if="result.skipped?.length" class="note">未处理 {{ result.skipped.join('、') }}</p>
         <div v-if="result.context" class="metrics">
@@ -117,9 +117,9 @@ async function submit() {
           <p v-if="source.source_type==='error_rule'">{{ source.excerpt }}</p>
           <details v-else><summary>查看文档片段</summary><pre>{{ source.excerpt }}</pre></details>
         </div>
-        <div v-if="result.diagnostics?.length" class="savePanel">
+        <div v-if="fields.length && !result.incomplete_diagnostics" class="savePanel">
           <p v-if="saveError" class="error">{{saveError}}</p>
-          <p v-if="saved" class="note">已保存到本机 · 记录 #{{saved}} <a :href="'/cases/'+saved" target="_blank" rel="noopener">查看记录</a></p>
+          <p v-if="saved" class="note">已保存到本机 · 记录 #{{saved}} <a :href="'#history/'+saved">查看记录</a></p>
           <template v-else-if="confirming">
             <p class="note">仅保存下面的字段位置和错误类型。请确认没有敏感字段名。</p>
             <pre>{{ record.error }}</pre>
