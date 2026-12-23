@@ -5,6 +5,7 @@
 !case_history.py
 !repair.py
 !repair_copy.py
+!tool_calling.py
 !context_budget.py
 !contracts.py
 !order_example.py

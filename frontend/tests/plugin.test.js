@@ -38,3 +38,20 @@ test('filter by id, never guess a row from a similar message', () => {
   assert.deepEqual(byId(rows, '0000'), [])
   assert.deepEqual(byId(rows, ''), rows)
 })
+
+test('tool lookup sends one-time confirmation only after the session opens', async () => {
+  const requests = []
+  const client = createClient(async (url, options) => {
+    requests.push([url, options])
+    if (url.endsWith('/session')) return Response.json({ session:'local-key' })
+    return Response.json({tool:{status:'completed'}})
+  })
+  await client('projects/demo/recent/one/tool', 'POST', {confirm_cloud:true})
+  assert.equal(requests.length, 2)
+  assert.equal(requests[0][1].body, undefined)
+  const [path, request] = requests[1]
+  assert.equal(path, '/ask/plugin/projects/demo/recent/one/tool')
+  assert.equal(request.headers['X-Assistant-Session'], 'local-key')
+  assert.equal(request.headers['Content-Type'], 'application/json')
+  assert.deepEqual(JSON.parse(request.body), {confirm_cloud:true})
+})

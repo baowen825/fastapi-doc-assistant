@@ -2,6 +2,8 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { asQuestion, byId, createClient } from './plugin.js'
 import Icon from './Icon.vue'
+import FieldLookup from './FieldLookup.vue'
+import orderRun from './orderToolRun.json'
 
 defineEmits(['inspect'])
 const api = createClient()
@@ -84,6 +86,10 @@ async function read(identifier, turn, scroll = false) {
   if (scroll && window.innerWidth <= 760) display.value?.scrollIntoView({ block:'start' })
 }
 
+function lookup(consent) {
+  return api(prefix.value + '/recent/' + detail.value.diagnostic_id + '/tool', 'POST', consent)
+}
+
 function openRow(identifier) {
   confirmation.value = ''
   task(turn => read(identifier, turn, true))
@@ -146,7 +152,7 @@ onUnmounted(() => { revision++; clearInterval(timer) })
         <h1 id="plugin-heading">最近故障</h1>
         <p>按请求编号查看校验失败的现场。每个项目保留最近 30 分钟内的 100 条记录。</p>
       </div>
-      <div class="local"><Icon name="shield"/>仅本机 · 不调用云模型</div>
+      <div class="local"><Icon name="shield"/>默认本机分析 · 云端需确认</div>
     </div>
 
     <div v-if="projects.length" class="controls">
@@ -259,6 +265,9 @@ setup(app, project="{{ project }}")</pre>
               </div>
               <small v-if="Object.keys(item.constraints).length">接口约束 <code>{{ JSON.stringify(item.constraints) }}</code></small>
             </article>
+            <FieldLookup :key="detail.project + '/' + detail.diagnostic_id" :items="detail.suggestions"
+              :run="lookup" :disabled="busy"
+              :example="isDemo && detail.suggestions[0]?.candidate === '123' ? orderRun : undefined"/>
             <p class="id">故障编号 <code>{{ detail.diagnostic_id }}</code></p>
             <div class="foot">
               <small>仅带入位置和类型，不会修改或重发原请求。</small>

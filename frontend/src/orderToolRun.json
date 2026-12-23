@@ -1,0 +1,44 @@
+{
+  "version": "2.5.2",
+  "run": "live",
+  "timestamp": "2026-12-23T21:21:03+08:00",
+  "model": "deepseek-flash",
+  "scenario": "single synthetic order 422",
+  "sdk_retries": 0,
+  "local_lookups": 1,
+  "tool": {
+    "model_requests": 2,
+    "tool_calls": 1,
+    "paired": true,
+    "usage": {
+      "prompt_tokens": 731,
+      "completion_tokens": 90
+    },
+    "name": "read_field_constraints",
+    "error_index": 1,
+    "location": "path",
+    "constraints": {
+      "type": "integer"
+    },
+    "candidate_source": "same_name_query",
+    "status": "completed",
+    "elapsed_ms": 1208,
+    "answer": "请修正请求路径中的第 1 项参数：该位置只接受整数，当前值无法解析为 int。注意同名查询参数只是候选，不能代替路径值。请确认是否采用该查询参数的值，或自行核对路径值后重试。"
+  },
+  "model_requests": 2,
+  "id_match_checked_on_wire": true,
+  "tool_request": {
+    "name": "read_field_constraints",
+    "arguments": {
+      "error_index": 1
+    }
+  },
+  "tool_response": {
+    "error_index": 1,
+    "location": "path",
+    "constraints": {
+      "type": "integer"
+    },
+    "candidate_source": "same_name_query"
+  }
+}

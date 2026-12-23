@@ -17,6 +17,7 @@ from evidence import Evidence
 from retrieval import CLARIFICATION, retrieve_evidence
 from repair import RepairInput, suggest_repairs
 from repair_copy import CopyInput, build_copy
+from tool_calling import RepairLookup, explain_with_tool
 
 load_dotenv()
 app = FastAPI()
@@ -103,6 +104,14 @@ def suggest_request_changes(data: RepairInput):
         return suggest_repairs(data, complete_answer)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/ask/repair/tool")
+def explain_request(data: RepairLookup):
+    # The older action selector must never spend a third model request.
+    result = suggest_request_changes(data.original.model_copy(update={"use_model": False}))
+    result["tool"] = explain_with_tool(result["suggestions"], data)
+    return result
 
 
 @app.post("/ask/repair/copy")

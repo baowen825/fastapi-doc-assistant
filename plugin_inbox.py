@@ -15,6 +15,7 @@ from fastapi_assistant import setup
 from fastapi_assistant.events import Diagnostic, MAX_BYTES
 from fastapi_assistant.pairing import Pairings, proof, valid_project
 from order_example import api as orders, GOOD
+from tool_calling import LookupConsent, explain_with_tool
 from repair import ABSENT, ReportedError, UNKNOWN, propose_field
 
 
@@ -213,13 +214,29 @@ class PluginInbox:
                          "example": e.errors[0].query_candidate if name == "demo" else None}
                         for received, e in reversed(self._project(name).values())]
 
-        @ui.get("/projects/{name}/recent/{identifier}")
-        def detail(name: str, identifier: str):
+        def current_row(name, identifier):
             with self._lock:
                 row = self._project(name).get(identifier)
                 if not row:
                     raise HTTPException(404, "未找到该项目的故障，可能已过期或清空。")
-            received, event = row
+                return row
+
+        @ui.post("/projects/{name}/recent/{identifier}/tool")
+        def explain(name: str, identifier: str, consent: LookupConsent):
+            row = current_row(name, identifier)
+
+            def check_current():
+                if current_row(name, identifier) is not row:
+                    raise HTTPException(404, "故障已更新，请重新选择。")
+
+            items = [advice(issue) for issue in row[1].errors]
+            tool = explain_with_tool(items, consent, check_current)
+            check_current()
+            return {"suggestions": items, "tool": tool}
+
+        @ui.get("/projects/{name}/recent/{identifier}")
+        def detail(name: str, identifier: str):
+            received, event = current_row(name, identifier)
             return {"project": name, "time": received, "diagnostic_id": identifier, "method": event.method,
                     "route": event.route, "suggestions": [advice(issue) for issue in event.errors]}
 

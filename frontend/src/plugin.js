@@ -1,10 +1,15 @@
 // Keep the local session in memory. Never put it in a URL or persistent storage.
 export function createClient(send = (...args) => fetch(...args)) {
   let token
-  async function request(path, method = 'GET') {
+  async function request(path, method = 'GET', payload) {
     const headers = { 'X-Assistant-UI': '1' }
     if (token) headers['X-Assistant-Session'] = token
-    const result = await send('/ask/plugin/' + path, { method, headers, cache: 'no-store' })
+    const options = { method, headers, cache: 'no-store' }
+    if (payload !== undefined) {
+      headers['Content-Type'] = 'application/json'
+      options.body = JSON.stringify(payload)
+    }
+    const result = await send('/ask/plugin/' + path, options)
     const data = await result.json().catch(() => null)
     if (!result.ok || !data) {
       if (result.status === 403) token = undefined
@@ -14,9 +19,9 @@ export function createClient(send = (...args) => fetch(...args)) {
     }
     return data
   }
-  return async (path, method) => {
+  return async (path, method, payload) => {
     if (!token) token = (await request('session')).session
-    return request(path, method)
+    return request(path, method, payload)
   }
 }
 
