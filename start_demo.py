@@ -35,6 +35,8 @@ def already_running(port):
     with socket.socket() as probe:
         try:
             probe.bind(("127.0.0.1", port))
+        except PermissionError as exc:
+            raise RuntimeError(f"端口 {port} 被系统保留或没有绑定权限。") from exc
         except OSError:
             pass
         else:
@@ -45,8 +47,6 @@ def already_running(port):
         result = connection.getresponse()
         if result.status == 200 and json.loads(result.read(1024)).get("service") == "fastapi-assistant-local-v1":
             return True
-    except ConnectionRefusedError:
-        return False
     except (OSError, HTTPException, ValueError, AttributeError):
         pass
     finally:
@@ -54,27 +54,72 @@ def already_running(port):
     raise RuntimeError(f"端口 {port} 已被其他服务占用，请先关闭旧服务或改用 --port。")
 
 
+def port_file():
+    root = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_STATE_HOME")
+    base = Path(root) if root else Path.home() / ".local" / "state"
+    return base / "FastAPI-Assistant" / "workbench-port.txt"
+
+
+def remember_port(port):
+    """A convenience hint only. Never trust a saved port without checking it."""
+    path = port_file()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(str(port), encoding="ascii")
+    except OSError:
+        pass  # A read-only profile must not prevent startup.
+
+
+def choose_port(requested=None, *, standalone=False):
+    if requested is not None:
+        reuse = already_running(requested)
+        if standalone and reuse:
+            raise RuntimeError("此端口已有插件工作台，请改用其他端口启动普通版。")
+        return requested, reuse
+
+    candidates = [8765, 18765, 28765, 38765]
+    try:
+        saved = int(port_file().read_text(encoding="ascii"))
+        if 1024 <= saved <= 65535:
+            candidates.insert(0, saved)
+    except (OSError, ValueError):
+        pass
+    for port in dict.fromkeys(candidates):
+        try:
+            reuse = already_running(port)
+        except RuntimeError:
+            continue
+        if not (standalone and reuse):
+            return port, reuse
+    # Ask the OS for a free loopback port if all known options are unavailable.
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1], False
+
+
 def main():
     parser = argparse.ArgumentParser(description="本机启动 FastAPI 排障助手。")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, help="固定端口。省略时自动选择并记住可用端口。")
     parser.add_argument("--no-browser", action="store_true")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--plugin", action="store_true", help="打开最近故障页")
     modes.add_argument("--no-plugin", action="store_true", help="仅运行普通网页版")
     args = parser.parse_args()
-    if not 1 <= args.port <= 65535:
+    if args.port is not None and not 1 <= args.port <= 65535:
         parser.error("请指定正确端口。")
-    url = landing_page(args.port, args.plugin)
+    automatic = args.port is None and not args.no_plugin
     try:
-        if already_running(args.port):
-            if args.no_plugin:
-                parser.error("此端口已有插件工作台，请改用其他端口启动普通版。")
-            print(f"已连接正在运行的本机助手 {url}", flush=True)
-            if not args.no_browser:
-                webbrowser.open(url)
-            return
-    except RuntimeError as exc:
+        port, reuse = choose_port(args.port, standalone=args.no_plugin)
+    except (RuntimeError, OSError) as exc:
         parser.error(str(exc))
+    url = landing_page(port, args.plugin)
+    if reuse:
+        if automatic:
+            remember_port(port)
+        print(f"已连接正在运行的本机助手 {url}", flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        return
     root = Path(__file__).resolve().parent
     os.chdir(root)
     dist = root / "frontend" / "dist"
@@ -87,20 +132,22 @@ def main():
     subprocess.run([sys.executable, "-B", "init_db.py"], check=True)
 
     import uvicorn
-    config = uvicorn.Config(local_application(args.port, not args.no_plugin),
-                            host="127.0.0.1", port=args.port, proxy_headers=False)
+    config = uvicorn.Config(local_application(port, not args.no_plugin),
+                            host="127.0.0.1", port=port, proxy_headers=False)
     server = uvicorn.Server(config)
 
-    def open_page():
-        for _ in range(300):
-            if server.started:
-                webbrowser.open(url)
-                return
+    def on_ready():
+        while not server.started and not server.should_exit:
             sleep(0.1)
+        if server.started:
+            if automatic:
+                remember_port(port)
+            if not args.no_browser:
+                webbrowser.open(url)
 
     print(f"打开 {url} 进入本地演示。按 Ctrl+C 停止。", flush=True)
-    if not args.no_browser:
-        threading.Thread(target=open_page, daemon=True).start()
+    if automatic or not args.no_browser:
+        threading.Thread(target=on_ready, daemon=True).start()
     server.run()
 
 

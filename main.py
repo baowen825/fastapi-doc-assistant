@@ -191,6 +191,15 @@ def diagnosis_messages(question, diagnostics, matches: list[Evidence]):
     return build_messages(question, diagnostics, excerpts), sources
 
 
+class WorkbenchFiles(StaticFiles):
+    """Revalidate the entry page so an old bundle does not hide new controls."""
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if path in (".", "index.html"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 frontend_dir = os.getenv("FRONTEND_DIR")
 if frontend_dir:
-    app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
+    app.mount("/", WorkbenchFiles(directory=frontend_dir, html=True), name="frontend")
