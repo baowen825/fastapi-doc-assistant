@@ -1,6 +1,7 @@
 """Privacy, optional dependencies, read-only storage and deployment boundaries."""
 import ast
 from pathlib import Path
+import runpy
 import sqlite3
 import sys
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ from unittest.mock import Mock, patch
 import pytest
 from fastapi.testclient import TestClient
 
+from case_history import database
 from evidence import Evidence
 from fastapi_assistant.events import safe_key
 from fastapi_assistant.safety import is_private_key, safe_limits
@@ -144,6 +146,22 @@ def test_case_read_failure_is_controlled_and_never_creates_database(tmp_path, mo
         assert path.stat().st_size == 0
 
 
+def test_initialized_history_reads_and_explicit_writes(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    runpy.run_path(str(Path(__file__).with_name("init_db.py")))
+    client = TestClient(app)
+    saved = client.post("/cases", json={"title": "订单", "error": "422"})
+    assert saved.status_code == 200
+    case_id = saved.json()["id"]
+    result = client.put(f"/cases/{case_id}/resolution", json={"note": "已复测", "verified": True})
+    assert result.status_code == 200
+    with database(readonly=True) as db:
+        row = db.execute("SELECT note FROM case_resolutions WHERE case_id=?", (case_id,)).fetchone()
+        assert row["note"] == "已复测"
+        with pytest.raises(sqlite3.OperationalError, match="readonly"):
+            db.execute("DELETE FROM cases")
+
+
 def test_dockerfile_copies_runtime_import_graph():
     root = Path(__file__).resolve().parent
     copied = {part for line in (root / "Dockerfile").read_text().splitlines() if line.startswith("COPY ")
@@ -154,10 +172,18 @@ def test_dockerfile_copies_runtime_import_graph():
     for name in copied:
         code = ast.parse((root / name).read_text(encoding="utf8"))
         for node in ast.walk(code):
-            if isinstance(node, ast.ImportFrom) and node.module:
-                target = node.module.replace(".", "/") + ".py"
+            base = Path()
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                modules = [node.module] if node.module else [alias.name for alias in node.names]
                 if node.level:
-                    target = "fastapi_assistant/" + target
-                if (root / target).exists():
-                    assert target in copied
+                    base = Path(name).parents[node.level - 1]
+            else:
+                continue
+            for module in modules:
+                target = base.joinpath(*module.split("."))
+                file = target / "__init__.py" if (root / target).is_dir() else target.with_suffix(".py")
+                if (root / file).is_file():
+                    assert file.as_posix() in copied
     assert {"tool_protocol.py", "multi_tools.py", "fastapi_assistant/safety.py"} <= copied

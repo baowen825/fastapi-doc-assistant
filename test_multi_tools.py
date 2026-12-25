@@ -1,7 +1,7 @@
 """V2.5.3 wire tests. No API access or project database required."""
 from copy import deepcopy
 import json
-from threading import Event, Thread
+from threading import BoundedSemaphore, Event, Thread
 from unittest.mock import patch
 
 import httpx2
@@ -10,6 +10,7 @@ from openai import OpenAI
 import pytest
 
 import multi_tools as loop
+from context_budget import estimate
 from main import app
 from order_example import api
 from test_plugin_inbox import make_app, packet, ui
@@ -176,6 +177,26 @@ def test_strict_http(wire, raw):
     assert response.status_code == 422 and "input" not in response.text and not wire[0]
 
 
+def test_body_limits_with_and_without_content_length(wire, inbox_context):
+    session, path, _, _ = inbox_context
+    headers = {"Content-Type": "application/json"}
+    for api_client, url, data, limit in ((session, path, {}, 1024),
+                                         (client, URL, {"original": order()}, 2 * 1024 * 1024)):
+        raw = json.dumps(data).encode().ljust(limit)
+        assert api_client.post(url, content=raw, headers=headers).status_code == 200
+        for body in (raw + b" ", iter((raw, b" "))):
+            assert api_client.post(url, content=body, headers=headers).status_code == 413
+    assert not wire[0]
+
+
+def test_stop_with_valid_clarification_and_tool_call_is_rejected(wire):
+    sent, replies = wire
+    replies.append({**batch(call(SEARCH)), **clarify("contract"), "finish": "stop"})
+    data = post({"detail": order()["detail"]})
+    assert data["tool"]["status"] == "fallback" and data["tool"]["tool_calls"] == 0
+    assert len(sent) == 1
+
+
 @pytest.mark.parametrize("bad", [
     batch(call(), call(tag="b")), batch(call(), call()), batch(call("lookup_verified_cases")),
     batch(call(index=2)), batch(call(index=True)), batch(call(index=1.0)),
@@ -231,8 +252,20 @@ def test_tool_error_no_followup(wire):
     assert len(sent) == 1 and data["status"] == "fallback" and "CANARY" not in str(data)
 
 
+def test_saturated_workers_fall_back_without_starting_a_thread(wire, monkeypatch):
+    slots = BoundedSemaphore(1)
+    monkeypatch.setattr(loop, "_WORKER_SLOTS", slots)
+    with slots, patch("multi_tools.Thread") as thread:
+        result = post()["tool"]
+    thread.assert_not_called()
+    assert result["status"] == "fallback" and result["reason"] == "unavailable"
+    assert result["model_requests"] == 0 and not wire[0]
+
+
 @pytest.mark.parametrize("stage", ["model", "tool"])
 def test_ignores_late_results_without_waiting_for_worker_exit(wire, monkeypatch, stage):
+    slots = BoundedSemaphore(1)
+    monkeypatch.setattr(loop, "_WORKER_SLOTS", slots)
     sent, replies = wire
     release, done = Event(), Event()
 
@@ -251,9 +284,12 @@ def test_ignores_late_results_without_waiting_for_worker_exit(wire, monkeypatch,
     try:
         data = post()["tool"]
         assert data["reason"] == "timeout" and not done.is_set()
+        assert not slots.acquire(blocking=False)
     finally:
         release.set()
     assert done.wait(1) and len(sent) == 1
+    assert slots.acquire(timeout=1)
+    slots.release()
 
 
 def test_deadline_and_budget_prevent_transmission(wire, monkeypatch):
@@ -263,6 +299,19 @@ def test_deadline_and_budget_prevent_transmission(wire, monkeypatch):
     monkeypatch.setattr(loop, "BUDGET", 260)
     assert post()["tool"]["reason"] == "budget"
     assert not wire[0]
+
+
+def test_real_budget_keeps_chinese_system_prompt_and_pair(wire):
+    sent, replies = wire
+    data = order()
+    data["detail"] *= 20
+    replies.extend([batch(call(tag="-" * 256)), final()])
+    assert post(data)["tool"]["status"] == "completed"
+    payload = {k: sent[1][k] for k in ("messages", "tools", "tool_choice")}
+    overhead = 4 * len(payload["messages"]) + 256
+    assert "只读排障" in payload["messages"][0]["content"]
+    assert estimate(loop.encode(payload)) + overhead <= 3000
+    assert estimate(json.dumps(payload, ensure_ascii=True, separators=(",", ":"))) + overhead > 3000
 
 
 def test_budget_counts_envelope_and_trims_before_append(monkeypatch):

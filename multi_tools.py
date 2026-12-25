@@ -1,6 +1,6 @@
 """Opt-in, bounded read-only tool selection. No writes, retries or generated prose."""
 import os
-from threading import Event, Thread
+from threading import BoundedSemaphore, Event, Thread
 from time import monotonic
 
 import httpx2
@@ -14,6 +14,7 @@ from tool_protocol import definitions, encode, execute, parse_call, permissions,
 TOTAL_SECONDS, MODEL_SECONDS, TOOL_SECONDS = 20, 8, 2
 MAX_REQUESTS, MAX_CALLS = 3, 2
 BUDGET, OUTPUT = 3000, 256
+_WORKER_SLOTS = BoundedSemaphore(8)
 
 SYSTEM = (
     "你是只读排障选择器。每轮最多选择一个可用工具查一项，最多两步，不重复。"
@@ -34,6 +35,7 @@ class BudgetExceeded(Exception):
 def _bounded(operation, deadline, limit):
     """Bound waiting, not the OS thread. A timed-out worker cannot initiate another turn."""
     end = min(deadline, monotonic() + limit)
+    slots = _WORKER_SLOTS
     cancelled, finished = Event(), Event()
     outcome = []
 
@@ -53,10 +55,17 @@ def _bounded(operation, deadline, limit):
             if not cancelled.is_set():
                 outcome.append((None, exc))
         finally:
+            slots.release()  # A caller timing out does not free a still-running worker.
             finished.set()
 
     remaining()
-    Thread(target=worker, daemon=True).start()
+    if not slots.acquire(blocking=False):
+        raise RuntimeError("worker capacity exhausted")
+    try:
+        Thread(target=worker, daemon=True).start()
+    except RuntimeError:
+        slots.release()
+        raise
     try:
         if not finished.wait(remaining()):
             raise TimeoutError
@@ -140,9 +149,11 @@ def explain_with_tools(items, consent, check_current=lambda: None, *, started=No
             payload = _payload(messages, available, len(results))
             if monotonic() >= deadline:
                 raise TimeoutError
-            trace["model_requests"] += 1
-            choice = _bounded(lambda left: _request(key, payload, left, check_current),
-                              deadline, MODEL_SECONDS)
+            def request_model(left):
+                trace["model_requests"] += 1
+                return _request(key, payload, left, check_current)
+
+            choice = _bounded(request_model, deadline, MODEL_SECONDS)
             check_current()
             if monotonic() >= deadline:
                 raise TimeoutError
@@ -156,8 +167,11 @@ def explain_with_tools(items, consent, check_current=lambda: None, *, started=No
             selection, call = parse_call(choice, available, seen_ids)
             seen_ids.add(call["id"])
             available.remove(selection)
-            trace["tool_calls"] += 1
-            result = _bounded(lambda _: execute(items, selection), deadline, TOOL_SECONDS)
+            def run_tool(_):
+                trace["tool_calls"] += 1
+                return execute(items, selection)
+
+            result = _bounded(run_tool, deadline, TOOL_SECONDS)
             check_current()
             messages, result = _pair(messages, call, result, available, trace["tool_calls"])
             results.append(result)
