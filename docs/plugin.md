@@ -94,10 +94,32 @@ setup(
 
 2026-12-23 在隔离的 FastAPI 订单应用复现一条 422，经插件入口实测 `deepseek-flash`。模型请求 2 次，本地查询 1 次，核对了第二次请求中两个编号一致。输入 731、输出 90 Token，工具流程耗时 1,208 ms。这里只说明单次流程通过，不能推算平均耗时、准确率或相对直问的收益。普通网页的工具流程使用离线模拟响应验证。
 
+<a id="v253"></a>
+
+## V2.5.3 多工具只读排查
+
+在「请求导入」使用本地规则生成建议，或在「最近故障」选择一条可分析记录。点击「订单模拟回放 · 免费」读取前端内置的 [mock 轨迹](../frontend/src/toolsReplay.json)，与当前请求无关。本版本验证使用模拟响应，尚未验证 DeepSeek 线上兼容性。V2.5.2 的「查看实测回放」仍使用原有单次实测记录。
+
+### 输入与授权
+
+| POST 入口 | 严格 JSON 请求体 |
+|---|---|
+| `/ask/repair/tools` | `original` 为 RepairInput，后端强制关闭旧模型选择。没有请求样本时省略 query 和 body，空对象表示实际提供了空对象。 |
+| `/ask/plugin/projects/{name}/recent/{identifier}/tools` | 只允许授权开关。沿用本机工作台会话、项目配对和内存故障绑定，普通 main.app 与默认 Docker 不挂载此入口。 |
+
+两个接口的 `confirm_cloud` 默认为 false。实时模式要展开并单独勾选，每次提交后清空授权。只在当前项目和故障有效时继续。会话失效返回 403，记录清空、过期、更换或项目撤配返回 404。历史记录没有模型工具或授权参数。排障问答中点击「查看本机已复测记录」才会读取本机笔记，缺库或缺表时提示不可用。
+
+### 执行与回退
+
+1. 本机先给出字段建议，排除敏感项、矛盾样本和证据不足的操作。确知缺值时可直接追问。只向模型发送符合条件的原序号、位置类别和已识别错误码，未识别的码显示为 unknown。
+2. 模型每轮可请求一个工具，仅接受当前允许的 `error_index`。`read_field_constraints` 返回标量约束与候选来源类别。`search_validation_evidence` 只返回固定规则码及按位置和错误码筛选的官方章节事实码。向量模型未预热或索引不可用时，保留可用的 BM25 和本地规则并标明降级。工具不下载模型、不发业务请求、不写笔记。
+3. 每轮按 3000 个估算 token 控制输入与输出，预留 256 个输出 token。整次最多 3 次模型请求、2 次工具执行、0 次重试。网络分阶段超时，单次模型最多等待 8 秒，单次工具最多等待 2 秒，整次用 20 秒单调截止时间。超时停止等待，迟到结果丢弃。已发出的请求可能继续执行并计费。
+4. 终答只能选已执行且非空的步骤，或针对允许的缺口追问。本机渲染中文，引用 `[2.1]` 表示第 2 步的第 1 条依据。返回 `route`、`answer`、`suggestions` 和 `tool`。检查 `tool.status` 区分 local、fallback、completed。多调用整批拒绝，非法参数、重复调用、无效终答和超时均保留本地建议。完成核对不代表请求已修复。
+
 ## 开发验证
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q test_plugin_sdk.py test_plugin_inbox.py test_plugin_start.py test_tool_calling.py
+.\.venv\Scripts\python.exe -m pytest -q test_plugin_sdk.py test_plugin_inbox.py test_plugin_start.py test_tool_calling.py test_multi_tools.py test_tools_offline.py
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 ```

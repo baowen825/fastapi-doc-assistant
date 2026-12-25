@@ -5,7 +5,7 @@ import RepairPanel from './RepairPanel.vue'
 import { pretty } from './api.js'
 import { parseCurl, parseErrors } from './curlImport.js'
 
-const props = defineProps({ fixture: Object })
+const props = defineProps({ fixture: Object, active: Boolean })
 defineEmits(['check', 'inspect'])
 const raw = ref('')
 const response = ref('')
@@ -118,7 +118,7 @@ function parse() {
             <code>{{item.loc.join('.')}}</code><code>{{item.type}}</code>
           </div>
         </div>
-        <RepairPanel v-if="preview.errors" :preview="preview" :fixture="fixture"/>
+        <RepairPanel v-if="preview.errors" :preview="preview" :fixture="fixture" :active="active"/>
         <div v-if="preview.request" class="parts">
           <section v-for="(title, key) in {query:'查询参数', headers:'请求头', body:'请求体'}" :key="key">
             <div class="row"><b>{{title}}</b><small>{{key}}</small></div>

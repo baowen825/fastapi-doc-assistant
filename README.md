@@ -12,6 +12,8 @@
 
 **V2.5.2 只读工具调用**　在「最近故障」选「查询编号 123」，点「查看实测回放 · 免费」。也可在「请求导入」附上接口定义，用本地规则生成建议后展开实时核对。实时模式需单次授权，最多两次 DeepSeek 请求和一次本地查询。[操作与工具协议](docs/plugin.md) · [脱敏实测记录](frontend/src/orderToolRun.json)
 
+**V2.5.3 多工具只读排查**　在「请求导入」用本地规则生成建议，或在「最近故障」选择订单示例，点「订单模拟回放 · 免费」。这是独立的模拟流程。实时模式单独授权，最多 3 次模型请求和 2 次本机查询。模型只能选择查询字段约束、检索规则与文档或结束排查。笔记只供本机手动展开查看。[协议、预算及回退](docs/plugin.md#v253)
+
 **新克隆的项目**请先按下文手动运行步骤安装 Python 基础依赖，然后在项目目录构建前端。
 
 ```powershell
@@ -29,7 +31,7 @@ npm.cmd --prefix frontend run build
 | 最近故障 | 通过本机插件查看同一次请求的字段、约束和候选来源，也可运行三条订单示例。临时记录按项目隔离。 |
 | 请求导入 | 解析 Bash curl 或 422 JSON。确认改动后生成副本，比较校验结果，导出 curl 和 Python 示例。 |
 | 接口校验 | `POST /ask/check` 只读解析 OpenAPI 3.x 本地 JSON，选择方法、路径和相关组件，检查脱敏请求。不会连接目标地址。 |
-| 排障记录 | 手动记录修复方法，确认复测通过后供本机查阅。再次分析相同错误时，会在官方资料之外单独显示历史方法。 |
+| 排障记录 | 手动记录修复方法，确认复测通过后供本机查阅。再次分析相同错误时，点击「查看本机已复测记录」才查询匹配笔记。 |
 
 [两分钟演示流程、结果与边界](docs/lab-demo.md) · [静态与实测的逐例对照](docs/contract-check-final.json)
 
@@ -62,7 +64,7 @@ npm.cmd --prefix frontend run build
 
 1. 在「故障复测」选「02 误改查询参数」，点「分析报错」和「本地分析」。检查保存预览，确认后再写入本机。
 2. 返回订单页，把路径中的订单编号改为 `123`，清空附加编号并复测。确认这次模拟订单请求通过后，到「排障记录」选刚保存的条目。
-3. 在「修复方法」中记录自己改了什么，勾选「我已复测」并保存。点「重新分析」再点「本地分析」，右侧会出现「上次的修复方法」。
+3. 在「修复方法」中记录自己改了什么，勾选「我已复测」并保存。点「重新分析」再点「本地分析」，在右侧点击「查看本机已复测记录」。
 4. 把输入中的 `"path"` 改成 `"query"` 再分析。虽然字段同名，位置已经改变，刚才的方法不会出现。
 
 - 笔记存放在本机 SQLite 的 `case_resolutions` 表中。网页仅在你点击保存后写入。更改笔记会取消复测勾选，保存未确认的笔记会停止推荐该条。尚未保存的草稿仅在当前网页切换标签时保留，刷新后丢失。
@@ -104,10 +106,11 @@ Vue 3、Vite、Python 3.13、FastAPI、Pydantic、SQLite、Chroma、Sentence Tra
 
 先启动 Docker Desktop 或 Docker Engine，在项目根目录打开终端。仅在需要使用在线生成时配置 [DeepSeek 密钥](#2-配置-deepseek-密钥)。
 
-**首次启动时**，依次构建镜像、初始化检索索引、启动服务。建库会下载官方文档及公开的 E5 模型，并将结果保存到数据卷。
+**首次启动时**，依次构建镜像、准备模型缓存、初始化检索索引、启动服务。下面第二条命令会联网预取公开 E5 模型，数据卷已有缓存时可跳过。建库和检索只从本机加载模型。
 
 ```powershell
 docker compose build app
+docker compose run --rm -T app python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('intfloat/multilingual-e5-small', device='cpu')"
 docker compose run --rm -T app sh -c "python /app/read_sources.py && python /app/split_document.py && python /app/build_index.py"
 docker compose up -d --wait app
 ```
@@ -122,7 +125,7 @@ Get-Content -Raw -Encoding UTF8 .\check_deployment.py | docker compose exec -T a
 
 [检查脚本](check_deployment.py) 验证首页、Vue 静态资源、三次订单复测、OpenAPI 校验和本地混合检索。它检查返回的排名里是否同时有 BM25 和向量结果。即使关键词检索还能返回资料，缺少向量结果也会报错。检查不会写入排障记录或调用 DeepSeek。
 
-只体验订单复测时可以跳过建库，直接构建并启动服务，检查命令末尾改为 `python - --skip-index`。完整混合检索需要先建库。首次建库需要联网下载公开文档和模型，应用进程只从数据卷加载已缓存的 E5。若迁移时丢失了模型缓存，重新执行上面的建库命令，再重启服务。
+只体验订单复测时可以跳过预取和建库，直接构建并启动服务，检查命令末尾改为 `python - --skip-index`。完整混合检索需要先建库。若迁移时丢失了模型缓存，重新执行预取命令后重启服务。
 
 **从旧版本更新时**，请执行 `docker compose build app` 和 `docker compose up -d --wait app`，已有的文档片段和向量索引可以复用。
 
@@ -177,7 +180,13 @@ DEEPSEEK_API_KEY=replace_with_your_key
 
 ### 4. 构建本地文档索引
 
-初次使用 RAG 或更新资料后，在项目根目录执行：
+初次使用 RAG 前，若本机没有 E5 缓存，先单独运行以下联网预取命令。已有本地模型时跳过此步。
+
+```powershell
+.\.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('intfloat/multilingual-e5-small', device='cpu')"
+```
+
+在项目根目录下载文档并建库。
 
 ```powershell
 .\.venv\Scripts\python.exe read_sources.py
@@ -185,7 +194,7 @@ DEEPSEEK_API_KEY=replace_with_your_key
 .\.venv\Scripts\python.exe build_index.py
 ```
 
-这三步分别下载官方 Markdown、按小节切分、计算向量并保存到本地 `data/chroma/`。第一次建库需要下载公开模型 `intfloat/multilingual-e5-small`。当前资料应写入 22 个片段，后续启动后端可以直接读取已有索引。
+这三步分别下载官方 Markdown、按小节切分、读取本机 E5 计算向量并保存到 `data/chroma/`。当前资料应写入 22 个片段，后续启动后端可以直接读取已有索引。
 
 ### 5. 启动后端
 

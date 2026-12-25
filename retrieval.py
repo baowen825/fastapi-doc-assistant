@@ -1,6 +1,8 @@
 """V2.1 routing: deterministic decisions, no model calls and no writes."""
 import json
 import re
+import sqlite3
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,6 +32,13 @@ class Plan:
 class SearchResult:
     route: str
     items: list[Evidence]
+    degraded: bool = False
+
+    @property
+    def status(self):
+        if not self.items:
+            return "empty"
+        return "degraded" if self.degraded else "ok"
 
 
 def needs_details(text):
@@ -100,23 +109,63 @@ def vector_documents(text: str, limit=3) -> list[Evidence]:
     return [document(match) for match in matches]
 
 
+OFFLINE_ERRORS = (FileNotFoundError, ImportError, OSError, RuntimeError, ValueError, sqlite3.Error)
+
+
+def _vector_ready():
+    # Inspect the existing process cache without importing or initializing Chroma/E5.
+    index = sys.modules.get("build_index")
+    loader = getattr(index, "load_embedding_model", None)
+    return bool(loader and loader.cache_info().currsize
+                and (index.INDEX_DIR / "chroma.sqlite3").is_file())
+
+
+def retrieve_for_error(location: str, error_type: str) -> SearchResult:
+    """One typed lookup. No model warmup, untrusted search text or generated answer."""
+    if location not in LOCATIONS or error_type not in RULE_TEXT:
+        return SearchResult("rules", [])
+    queries = ()
+    if error_type == "missing" and location in ("body", "query"):
+        queries = (query_for(location, error_type),)
+    plan = Plan("mixed" if queries else "rules", (error_type,), queries)
+    return _retrieve_plan(plan, warm_only=True)
+
+
 def retrieve_evidence(question: str, use_error_hints=True) -> SearchResult:
-    plan = route_query(question, use_error_hints)
+    return _retrieve_plan(route_query(question, use_error_hints))
+
+
+def _retrieve_plan(plan, *, warm_only=False):
     if plan.name == "vector":
-        return SearchResult(plan.name, vector_documents(plan.queries[0]))
+        try:
+            return SearchResult(plan.name, vector_documents(plan.queries[0]))
+        except OFFLINE_ERRORS as exc:
+            raise FileNotFoundError("本地向量索引不可用。") from exc
     rules = [rule_evidence(kind) for kind in plan.rules]
     if not plan.queries:
         return SearchResult(plan.name, rules)
 
-    docs = read_documents()
+    degraded = False
+    try:
+        docs = read_documents()
+    except (*OFFLINE_ERRORS, KeyError, TypeError, AttributeError):
+        docs, degraded = [], True
     groups = []
     missing_index = None
     for query in plan.queries:
-        keyword = bm25(query, docs)
         try:
+            keyword = bm25(query, docs)
+        except OFFLINE_ERRORS:
+            keyword, degraded = [], True
+        try:
+            if warm_only and not _vector_ready():
+                raise FileNotFoundError("本地向量检索未就绪。")
             vector = vector_documents(query, limit=5)
-        except FileNotFoundError as exc:
-            vector, missing_index = [], exc
+            if warm_only and not vector:
+                degraded = True
+        except OFFLINE_ERRORS:
+            vector, degraded = [], True
+            missing_index = FileNotFoundError("本地向量索引不可用。")
         ranked = reciprocal_rank_fusion(keyword, vector)
         # Only include the matching parameter source for "missing" errors.
         if query == query_for("body", "missing"):
@@ -136,5 +185,5 @@ def retrieve_evidence(question: str, use_error_hints=True) -> SearchResult:
         raise missing_index
     # Keep the specific FastAPI example first for a single missing-field rule.
     if plan.rules == ("missing",):
-        return SearchResult(plan.name, examples + rules)
-    return SearchResult(plan.name, rules + examples)
+        return SearchResult(plan.name, examples + rules, degraded)
+    return SearchResult(plan.name, rules + examples, degraded)

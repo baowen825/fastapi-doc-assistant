@@ -14,8 +14,10 @@ export function createClient(send = (...args) => fetch(...args)) {
     if (!result.ok || !data) {
       if (result.status === 403) token = undefined
       const message = data?.detail
-      throw new Error(typeof message === 'string' && message !== 'Not Found'
+      const error = new Error(typeof message === 'string' && message !== 'Not Found'
         ? message : '本机插件尚未连接，请用 start_plugin_demo.cmd 启动。')
+      error.status = result.status
+      throw error
     }
     return data
   }

@@ -3,6 +3,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { asQuestion, byId, createClient } from './plugin.js'
 import Icon from './Icon.vue'
 import FieldLookup from './FieldLookup.vue'
+import ToolsPanel from './ToolsPanel.vue'
+import { canPoll } from './tools.js'
 import orderRun from './orderToolRun.json'
 
 defineEmits(['inspect'])
@@ -15,6 +17,7 @@ const detail = ref(null)
 const notice = ref('')
 const failure = ref('')
 const busy = ref(false)
+const toolsBusy = ref(false)
 const joining = ref(false)
 const newName = ref('')
 const confirmation = ref('')
@@ -90,6 +93,20 @@ function lookup(consent) {
   return api(prefix.value + '/recent/' + detail.value.diagnostic_id + '/tool', 'POST', consent)
 }
 
+function selectTools(payload) {
+  return api(prefix.value + '/recent/' + detail.value.diagnostic_id + '/tools', 'POST', payload)
+}
+
+function pausePolling(pending) {
+  if (pending) revision++ // Discard a silent refresh that was already in flight.
+  toolsBusy.value = pending
+}
+
+function staleSelection() {
+  detail.value = null
+  notice.value = '会话或故障已失效，请刷新后重新选择。'
+}
+
 function openRow(identifier) {
   confirmation.value = ''
   task(turn => read(identifier, turn, true))
@@ -138,7 +155,8 @@ function remove() {
 onMounted(() => {
   connect()
   timer = setInterval(() => {
-    if (!document.hidden && !failure.value && !confirmation.value && !joining.value) task(reload, true)
+    if (canPoll({hidden:document.hidden, failed:failure.value, confirming:confirmation.value,
+      joining:joining.value, pending:toolsBusy.value})) task(reload, true)
   }, 5000)
 })
 onUnmounted(() => { revision++; clearInterval(timer) })
@@ -265,8 +283,11 @@ setup(app, project="{{ project }}")</pre>
               </div>
               <small v-if="Object.keys(item.constraints).length">接口约束 <code>{{ JSON.stringify(item.constraints) }}</code></small>
             </article>
+            <ToolsPanel :key="'multi/' + detail.project + '/' + detail.diagnostic_id"
+              :items="detail.suggestions" :run="selectTools" :disabled="busy"
+              @busy="pausePolling" @stale="staleSelection"/>
             <FieldLookup :key="detail.project + '/' + detail.diagnostic_id" :items="detail.suggestions"
-              :run="lookup" :disabled="busy"
+              :run="lookup" :disabled="busy || toolsBusy"
               :example="isDemo && detail.suggestions[0]?.candidate === '123' ? orderRun : undefined"/>
             <p class="id">故障编号 <code>{{ detail.diagnostic_id }}</code></p>
             <div class="foot">

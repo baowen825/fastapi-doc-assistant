@@ -42,9 +42,12 @@ async function save() {
   }
 }
 let revision = 0
+const showHistory = ref(false)
+watch(() => props.active, () => { showHistory.value = false })
 watch([() => props.form.question, () => props.form.attach, () => props.form.spec,
        () => props.form.path, () => props.form.method, online, budget], () => {
   revision++
+  showHistory.value = false
   clearSaved()
   result.value = null
   failure.value = ''
@@ -52,6 +55,7 @@ watch([() => props.form.question, () => props.form.attach, () => props.form.spec
 watch(() => props.form.question, () => { online.value = false })
 async function submit() {
   const rev = revision
+  showHistory.value = false
   clearSaved()
   failure.value = ''
   result.value = null
@@ -101,7 +105,12 @@ async function submit() {
       <template v-else-if="result">
         <p class="answer">{{ result.answer }}</p>
         <p v-if="result.incomplete_diagnostics" class="note">部分报错未能识别。为避免误匹配，已跳过记录保存和历史推荐。</p>
-        <PreviousFixes v-else-if="active && fields.length" :fields="fields"/>
+        <template v-else-if="active && fields.length">
+          <button class="ghost" type="button" :aria-expanded="showHistory" @click="showHistory = !showHistory">
+            {{showHistory ? '收起本机记录' : '查看本机已复测记录'}}
+          </button>
+          <PreviousFixes v-if="showHistory" :key="revision" :fields="fields"/>
+        </template>
         <p v-if="result.endpoint" class="note">所选接口 {{ result.endpoint }}</p>
         <p v-if="result.skipped?.length" class="note">未处理 {{ result.skipped.join('、') }}</p>
         <div v-if="result.context" class="metrics">

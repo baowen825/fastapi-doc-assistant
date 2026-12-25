@@ -90,7 +90,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
       <p v-else class="note" role="status">正在本地复现订单请求…</p>
     </section>
     <section v-show="tab === 'import'">
-      <CurlImport :fixture="fixture" @check="checkImport" @inspect="inspect"/>
+      <CurlImport :fixture="fixture" :active="tab === 'import'" @check="checkImport" @inspect="inspect"/>
     </section>
     <section v-show="tab === 'ask'"><Diagnosis :key="inspection" :form="form" :active="tab === 'ask'"/></section>
     <section v-show="tab === 'schema'"><ContractPanel :form="form" :fixture="fixture" @sample="setSample"/></section>

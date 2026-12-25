@@ -16,6 +16,8 @@ from fastapi_assistant.events import Diagnostic, MAX_BYTES
 from fastapi_assistant.pairing import Pairings, proof, valid_project
 from order_example import api as orders, GOOD
 from tool_calling import LookupConsent, explain_with_tool
+from multi_tools import explain_with_tools
+from tool_protocol import plugin_body
 from repair import ABSENT, ReportedError, UNKNOWN, propose_field
 
 
@@ -103,9 +105,19 @@ class PluginInbox:
             if len(rows) > self.CAPACITY:
                 del rows[next(iter(rows))]
 
-    def _project(self, name):
-        if name != "demo" and name not in self.pairs.names(self.port):
+    def _binding(self, name):
+        if name == "demo":
+            return None
+        try:
+            pair = self.pairs.get(name)
+        except (OSError, ValueError):
+            pair = None
+        if not pair or pair["port"] != self.port:
             raise HTTPException(404, "项目未配对。")
+        return pair["secret"]
+
+    def _project(self, name):
+        self._binding(name)
         self._prune()
         return self._records.get(name, {})
 
@@ -125,7 +137,10 @@ class PluginInbox:
 
     def _pair(self, request):
         name = request.headers.get("x-project", "")
-        pair = self.pairs.get(name)
+        try:
+            pair = self.pairs.get(name)
+        except (OSError, ValueError):
+            pair = None
         if not pair or pair["port"] != self.port:
             raise HTTPException(403, "项目未配对。")
         return name, pair["secret"]
@@ -174,7 +189,10 @@ class PluginInbox:
 
         @ui.get("/projects")
         def projects():
-            return ["demo", *self.pairs.names(self.port)]
+            try:
+                return ["demo", *self.pairs.names(self.port)]
+            except (OSError, ValueError):
+                raise HTTPException(503, "本机配对信息暂时无法读取。") from None
 
         @ui.post("/projects/{name}")
         def pair(name: str):
@@ -185,6 +203,8 @@ class PluginInbox:
                     self.pairs.add(name, self.port)
                 except FileExistsError:
                     raise HTTPException(409, "该名称已配对，或已达到 20 个项目的上限。") from None
+                except (OSError, ValueError):
+                    raise HTTPException(503, "本机配对信息暂时无法更新。") from None
             return projects()
 
         @ui.delete("/projects/{name}")
@@ -193,7 +213,10 @@ class PluginInbox:
                 raise HTTPException(400, "演示项目不需要配对。")
             with self._lock:
                 self._project(name)
-                self.pairs.remove(name, self.port)
+                try:
+                    self.pairs.remove(name, self.port)
+                except (OSError, ValueError, KeyError):
+                    raise HTTPException(404, "请重新检查本机配对。") from None
                 self._records.pop(name, None)
             return projects()
 
@@ -233,6 +256,25 @@ class PluginInbox:
             tool = explain_with_tool(items, consent, check_current)
             check_current()
             return {"suggestions": items, "tool": tool}
+
+        @ui.post("/projects/{name}/recent/{identifier}/tools")
+        def select_tools(request: Request, name: str, identifier: str,
+                         consent: LookupConsent = Depends(plugin_body)):
+            with self._lock:
+                row = current_row(name, identifier)
+                binding = self._binding(name)
+
+            def check_current():
+                self._ui(request)
+                with self._lock:
+                    if current_row(name, identifier) is not row or self._binding(name) != binding:
+                        raise HTTPException(404, "故障或配对已更新，请重新选择。")
+
+            items = [advice(issue) for issue in row[1].errors]
+            # No lock while waiting for the model or tools. Recheck even after fallback.
+            result = explain_with_tools(items, consent, check_current, started=request.state.tools_started)
+            check_current()
+            return {"suggestions": items, **result}
 
         @ui.get("/projects/{name}/recent/{identifier}")
         def detail(name: str, identifier: str):

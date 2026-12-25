@@ -8,13 +8,21 @@ from error_hints import RULES, build_search_queries, search_targets
 
 
 def search_docs(question, limit=3):
+    try:
+        return _search_docs(question, limit)
+    except chromadb.errors.ChromaError as exc:
+        raise RuntimeError("本地向量库暂时不可用。") from exc
+
+
+def _search_docs(question, limit):
     question = question.strip()
     if not question:
         raise ValueError("请输入要查的问题。")
-    if not INDEX_DIR.is_dir():
+    if not (INDEX_DIR / "chroma.sqlite3").is_file():
         raise FileNotFoundError("找不到文档索引，请先运行 build_index.py。")
 
-    client = chromadb.PersistentClient(path=str(INDEX_DIR))
+    client = chromadb.PersistentClient(path=str(INDEX_DIR),
+                                       settings=chromadb.config.Settings(anonymized_telemetry=False))
     try:
         collection = client.get_collection(COLLECTION_NAME, embedding_function=None)
     except chromadb.errors.NotFoundError as error:

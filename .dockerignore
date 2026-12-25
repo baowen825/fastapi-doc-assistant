@@ -6,6 +6,10 @@
 !repair.py
 !repair_copy.py
 !tool_calling.py
+!multi_tools.py
+!tool_protocol.py
+!fastapi_assistant/
+!fastapi_assistant/*.py
 !context_budget.py
 !contracts.py
 !order_example.py

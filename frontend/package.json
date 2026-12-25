@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/curlImport.test.js tests/exportSample.test.js tests/plugin.test.js",
+    "test": "node --test",
     "build": "vite build",
     "preview": "vite preview"
   },

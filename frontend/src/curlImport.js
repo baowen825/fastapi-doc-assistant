@@ -118,10 +118,12 @@ function json(text, name) {
   catch { fail(name + '需要合法的 JSON，请检查引号和逗号。') }
 }
 
-function privateKey(key) {
+export function isPrivateKey(key) {
+  const words = key.replace(/([a-z0-9])([A-Z])/g, "$1_$2")
   const normalized = key.toLowerCase().replace(/[-_.\s]/g, '')
-  return /authorization|authcode|authkey|cookie|apikey|accesskey|token|password|passwd|secret|session|signature|email|phone|mobile|fullname|idcard|身份证|密码|手机号|邮箱|姓名/.test(normalized)
-    || /^(auth|xauth|key|pwd|pass|jwt|tel|sid|csrf|xsrf)$/.test(normalized)
+  return /authorization|authcode|authkey|cookie|apikey|accesskey|token|password|passwd|secret|session|signature|email|phone|mobile|fullname|idcard|privatekey|creditcard|address|credential|bearer|passphrase|pincode|securitycode|username|realname|csrf|xsrf|身份证|密码|手机|邮箱|姓名/.test(normalized)
+    || /^(auth|xauth|key|pwd|pass|jwt|tel|sid|pin|otp|cvv|ssn)$/.test(normalized)
+    || /(?:^|[^a-z0-9])(?:pin|otp|cvv|ssn)(?:$|[^a-z0-9])/i.test(words)
 }
 
 export function parseCurl(input) {
@@ -130,7 +132,7 @@ export function parseCurl(input) {
   let redacted = 0
   function clean(value, key, depth) {
     if (depth > 32) fail('JSON 嵌套过深，请简化请求。')
-    if (privateKey(key) || (typeof value === 'string' && /^(bearer|basic)\s+/i.test(value))) {
+    if (isPrivateKey(key) || (typeof value === 'string' && /^(bearer|basic)\s+/i.test(value))) {
       redacted++
       return '[已隐藏]'
     }
@@ -158,7 +160,7 @@ export function parseErrors(text) {
   const detail = items.map(item => {
     const {loc, type} = item ?? {}
     if (!Array.isArray(loc) || !['path','body','query'].includes(loc[0]) ||
-        !loc.every(x => typeof x === 'string' || Number.isSafeInteger(x)) ||
+        !loc.every(x => typeof x === 'string' || (Number.isSafeInteger(x) && x >= 0)) ||
         typeof type !== 'string' || !type.trim()) {
       fail('请核对每一项的 loc 和 type。目前支持 path、query 和 body。')
     }

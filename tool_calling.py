@@ -6,12 +6,12 @@ from time import perf_counter
 from openai import APITimeoutError, DefaultHttpxClient, OpenAI, OpenAIError
 from pydantic import Field
 
-from repair import LIMITS, RepairInput, StrictModel
+from fastapi_assistant.safety import safe_limits as scalar_limits
+from repair import RepairInput, StrictModel
 from retrieval import RULE_TEXT
 
 NAME = "read_field_constraints"
 MODEL = "deepseek-flash"
-TYPES = {"string", "integer", "number", "boolean", "array", "object", "null"}
 
 
 class LookupConsent(StrictModel):
@@ -44,10 +44,7 @@ def safe_limits(item):
     # No field names, free text, nested schemas, defaults, examples or enum values.
     if item["state"] == "hidden":
         return {}
-    return {key: value for key, value in item["constraints"].items()
-            if (key == "type" and isinstance(value, str) and value in TYPES)
-            or (key in LIMITS and key != "type" and type(value) in (float, int)
-                and abs(value) <= 10**15)}
+    return scalar_limits(item["constraints"])
 
 
 def read_field_constraints(items, error_index):

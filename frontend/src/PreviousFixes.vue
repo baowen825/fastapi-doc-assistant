@@ -5,12 +5,14 @@ import { casesApi } from './api.js'
 const props = defineProps({ fields: Array })
 const matches = ref([])
 const failed = ref(false)
+const loaded = ref(false)
 
 // Local notes are displayed separately. Only the field paths and codes cross this API.
 onMounted(async () => {
   try {
     const data = await casesApi('/matches', { detail: props.fields })
     matches.value = data.items
+    loaded.value = true
   } catch {
     failed.value = true
   }
@@ -21,7 +23,7 @@ onMounted(async () => {
   <p v-if="failed" class="note">本机记录暂时无法读取，本次排查结果仍可查看。</p>
   <section v-else-if="matches.length" class="previous">
     <h3>上次的修复方法</h3>
-    <p>错误位置和类型相同。不同接口的约束可能不同，请复测确认。</p>
+    <p>用户确认复测，可能来自不同接口。请核对当前约束后再采用。</p>
     <div v-for="match in matches" :key="match.id">
       <p>{{match.note}}</p>
       <div class="row">
@@ -30,6 +32,7 @@ onMounted(async () => {
       </div>
     </div>
   </section>
+  <p v-else-if="loaded" class="note">本机没有匹配的已复测记录。</p>
 </template>
 
 <style scoped>

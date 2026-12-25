@@ -18,7 +18,7 @@ def load_embedding_model():
     local_model = PROJECT_DIR / ".venv" / "models" / "multilingual-e5-small"
     if (local_model / "revision.txt").is_file():
         return SentenceTransformer(str(local_model), device="cpu", local_files_only=True)
-    return SentenceTransformer(MODEL_NAME, device="cpu")
+    return SentenceTransformer(MODEL_NAME, device="cpu", local_files_only=True)
 
 
 def build_index(index_dir=INDEX_DIR):

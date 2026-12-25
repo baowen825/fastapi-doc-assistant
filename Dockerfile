@@ -28,6 +28,8 @@ RUN groupadd --system --gid 10001 app \
     && mkdir /app/data \
     && chown app:app /app/data
 COPY main.py case_history.py repair.py repair_copy.py tool_calling.py context_budget.py contracts.py order_example.py order_demo.py init_db.py error_hints.py evidence.py ranking.py retrieval.py read_sources.py split_document.py build_index.py search_docs.py ./
+COPY multi_tools.py tool_protocol.py ./
+COPY fastapi_assistant/__init__.py fastapi_assistant/capture.py fastapi_assistant/events.py fastapi_assistant/pairing.py fastapi_assistant/safety.py ./fastapi_assistant/
 COPY --chown=app:app data/sources.json ./data/
 COPY --from=frontend /build/dist ./site/
 
@@ -36,5 +38,5 @@ WORKDIR /app/data
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
     CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
-# Only the indexing command downloads E5. Web requests use the volume cache.
+# Both indexing and web requests require an existing offline E5 cache.
 CMD ["sh", "-c", "python /app/init_db.py && exec env HF_HUB_OFFLINE=1 uvicorn main:app --host 0.0.0.0 --port 8000"]

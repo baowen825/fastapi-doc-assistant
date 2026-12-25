@@ -5,7 +5,7 @@ from time import perf_counter
 from dotenv import load_dotenv
 from openai import OpenAI, APITimeoutError, APIConnectionError, OpenAIError
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -18,6 +18,8 @@ from retrieval import CLARIFICATION, retrieve_evidence
 from repair import RepairInput, suggest_repairs
 from repair_copy import CopyInput, build_copy
 from tool_calling import RepairLookup, explain_with_tool
+from multi_tools import explain_with_tools
+from tool_protocol import repair_body
 
 load_dotenv()
 app = FastAPI()
@@ -114,6 +116,18 @@ def explain_request(data: RepairLookup):
     return result
 
 
+@app.post("/ask/repair/tools", openapi_extra={"requestBody": {
+    "required": True, "content": {"application/json": {
+        "schema": {"$ref": "#/components/schemas/RepairLookup"}}}}})
+def select_tools(request: Request, data: RepairLookup = Depends(repair_body)):
+    try:
+        # model_copy preserves omitted query/body fields. Never run the older selector here.
+        result = suggest_repairs(data.original.model_copy(update={"use_model": False}), None)
+    except (ValueError, TypeError, ArithmeticError, RecursionError):
+        raise HTTPException(422, "请核对报错、脱敏请求与接口定义。") from None
+    return {**result, **explain_with_tools(result["suggestions"], data, started=request.state.tools_started)}
+
+
 @app.post("/ask/repair/copy")
 def make_request_copy(data: CopyInput):
     try:
@@ -174,7 +188,8 @@ def ask_with_docs(data: RagQuestionInput):
         timings = {"parse": ready-start, "retrieval": found-ready, "context": assembled-found,
                    "generation": 0 if data.local_only else perf_counter()-assembled}
         timings = {k:round(v*1000, 2) for k,v in timings.items()}
-        result.update(context=stats, timing_ms=timings, route=retrieved.route, local_only=data.local_only)
+        result.update(context=stats, timing_ms=timings, route=retrieved.route, local_only=data.local_only,
+                      degraded=retrieved.degraded)
         if data.contract:
             result.update(endpoint=operation["endpoint"], skipped=skipped)
         logger.info("rag route=%s local=%s context=%s ms=%s usage=%s",

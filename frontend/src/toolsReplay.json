@@ -1,0 +1,14 @@
+{
+  "version": "2.5.3",
+  "run": "mock",
+  "route": "explain",
+  "tool": {
+    "status": "completed",
+    "model_requests": 3,
+    "tool_calls": 2,
+    "steps": [
+      {"n": 1, "name": "read_field_constraints", "error_index": 1, "paired": true, "status": "ok"},
+      {"n": 2, "name": "search_validation_evidence", "error_index": 1, "paired": true, "status": "ok"}
+    ]
+  }
+}

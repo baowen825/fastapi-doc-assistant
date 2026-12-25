@@ -7,17 +7,13 @@ from fastapi import HTTPException
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from fastapi_assistant.safety import is_private_key, non_null, safe_limits
 from contracts import ContractInput, parameter_value, read_operation
 from retrieval import RULE_TEXT, rule_evidence
 
 Action = Literal["ask_user", "confirm_candidate", "check_request"]
 UNKNOWN = object()
 ABSENT = object()
-PRIVATE = re.compile(r"password|passwd|secret|token|cookie|authorization|apikey|session|"
-                     r"authcode|authkey|accesskey|signature|fullname|email|phone|mobile|idcard|"
-                     r"^(auth|xauth|key|pwd|pass|jwt|tel|sid|csrf|xsrf)$|密码|邮箱|手机|身份证|姓名", re.I)
-LIMITS = ("type", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
-          "minLength", "maxLength", "minItems", "maxItems")
 
 
 class StrictModel(BaseModel):
@@ -75,6 +71,7 @@ def field_schema(operation, location):
     if source == "body":
         schema = operation.get("body", {}).get("schema", {})
         for key in keys:
+            schema = non_null(schema)
             schema = (schema.get("items", {}) if isinstance(key, int)
                       else schema.get("properties", {}).get(key, {}))
         return schema
@@ -102,13 +99,13 @@ def propose_field(error, old, schema, roots):
     """Apply the same rules to an imported request or one observed field."""
     loc, kind = error.loc, error.type
     source, *keys = loc
-    constraints = {k: schema[k] for k in LIMITS if k in schema}
+    constraints = safe_limits(schema)
     item = {"target": loc, "type": kind, "action": "ask_user", "constraints": constraints,
             "instruction": ask_for(loc), "reason": "请核对原始 422 和对应接口的字段声明。"}
     if kind in RULE_TEXT:
         rule = rule_evidence(kind)
         item.update(reason=rule.content, rule_url=rule.source_url)
-    if any(PRIVATE.search(re.sub(r"[-_.\s]", "", str(k))) for k in keys) or old == "[已隐藏]":
+    if any(is_private_key(k) for k in keys) or old == "[已隐藏]":
         item.update(state="hidden", action="check_request", instruction="敏感字段请在本机核对，不要填写真实凭据。")
         return item
     if old is UNKNOWN:
@@ -136,11 +133,11 @@ def propose_field(error, old, schema, roots):
         return item
 
     validator = Draft202012Validator(schema)
-    if schema and validator.is_valid(parameter_value(old, schema) if source != "body" else old):
+    if schema and validator.is_valid(parameter_value(old, non_null(schema)) if source != "body" else old):
         item.update(action="check_request", instruction="当前值已符合可见约束，请检查实际请求和自定义校验规则。")
         return item
 
-    if source == "path" and len(keys) == 1 and kind == "int_parsing" and schema.get("type") == "integer":
+    if source == "path" and len(keys) == 1 and kind == "int_parsing" and constraints.get("type") == "integer":
         same_name = roots["query"].get(keys[0]) if isinstance(roots["query"], dict) else None
         if (isinstance(same_name, str) and re.fullmatch(r"[+-]?[0-9]{1,64}", same_name)
                 and validator.is_valid(int(same_name))):

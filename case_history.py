@@ -37,11 +37,17 @@ class MatchInput(BaseModel):
 
 
 @contextmanager
-def database():
-    with closing(sqlite3.connect("cases.db")) as db, db:
-        db.row_factory = sqlite3.Row
-        db.execute("PRAGMA foreign_keys = ON")
-        yield db
+def database(*, readonly=True):
+    uri = "file:cases.db?mode=" + ("ro" if readonly else "rw")
+    try:
+        with closing(sqlite3.connect(uri, uri=True, timeout=1)) as db, db:
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys = ON")
+            if readonly:
+                db.execute("PRAGMA query_only = ON")
+            yield db
+    except sqlite3.Error:
+        raise HTTPException(503, "本机记录暂时不可用，请检查数据库是否已初始化。") from None
 
 
 def error_fields(raw):
@@ -61,7 +67,7 @@ def match_key(fields):
 
 @router.post("")
 def receive_case(case: CaseInput):
-    with database() as db:
+    with database(readonly=False) as db:
         cursor = db.execute("INSERT INTO cases (title, error) VALUES (?, ?)", (case.title, case.error))
         return {"id": cursor.lastrowid, "title": case.title, "error": case.error}
 
@@ -107,7 +113,7 @@ def get_case(case_id: CaseId):
 
 @router.put("/{case_id}/resolution")
 def save_resolution(case_id: CaseId, data: Resolution):
-    with database() as db:
+    with database(readonly=False) as db:
         row = db.execute("SELECT error FROM cases WHERE id = ?", (case_id,)).fetchone()
         if row is None:
             raise HTTPException(status_code=404, detail="排障记录不存在")

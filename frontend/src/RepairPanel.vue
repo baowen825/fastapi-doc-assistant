@@ -3,9 +3,11 @@ import { nextTick, ref, watch } from 'vue'
 import { api, parseJSON } from './api.js'
 import Icon from './Icon.vue'
 import FieldLookup from './FieldLookup.vue'
+import ToolsPanel from './ToolsPanel.vue'
 import RepairCopy from './RepairCopy.vue'
 
-const props = defineProps({ preview: Object, fixture: Object })
+const props = defineProps({ preview: Object, fixture: Object, active: Boolean })
+const toolsBusy = ref(false)
 const model = ref(false)
 const spec = ref('')
 const result = ref(null)
@@ -67,6 +69,10 @@ async function suggest() {
 
 function lookup(consent) {
   return api('repair/tool', { original: original.value, ...consent })
+}
+
+function selectTools(payload) {
+  return api('repair/tools', payload)
 }
 
 function editorFor(item, _, all) {
@@ -188,8 +194,10 @@ async function verify() {
         </div>
         <small v-else>请先核对原请求，此项无法直接修改。</small>
       </article>
-      <FieldLookup v-if="result.mode === 'local' && original?.document" :items="result.suggestions"
-        :run="lookup" :disabled="pending || copyPending"/>
+      <ToolsPanel v-if="active && result.mode === 'local'" :key="revision" :items="result.suggestions"
+        :run="selectTools" :original="original" :disabled="pending || copyPending" @busy="toolsBusy = $event"/>
+      <FieldLookup v-if="result.mode === 'local'" :items="result.suggestions"
+        :run="lookup" :disabled="pending || copyPending || toolsBusy"/>
       <p v-if="result.skipped.length">未检查 {{result.skipped.join('、')}}</p>
       <template v-if="edits.some(entry => entry.editable)">
         <div class="row controls">

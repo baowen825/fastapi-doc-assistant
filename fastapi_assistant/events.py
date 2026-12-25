@@ -1,21 +1,12 @@
 """Allowlisted, bounded validation metadata shared by the SDK and the local inbox."""
-import math
 import re
 from typing import Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-PRIVATE = re.compile(
-    r"password|passwd|secret|token|cookie|authorization|apikey|session|authcode|"
-    r"authkey|accesskey|privatekey|signature|fullname|email|phone|mobile|idcard|"
-    r"creditcard|address|credential|bearer|csrf|xsrf|passphrase|pincode|securitycode|"
-    r"^(auth|xauth|key|pwd|pass|jwt|tel|sid|pin|otp|cvv|ssn|username|realname)$",
-    re.I,
-)
-BOUNDS = {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
-          "minLength", "maxLength", "minItems", "maxItems"}
-TYPES = {"integer", "string", "boolean", "array", "number", "object", "null"}
+from .safety import is_private_key, non_null, safe_limits as limits
+
 MAX_BYTES = 32_768
 
 
@@ -23,24 +14,16 @@ def safe_key(key):
     if type(key) is int:
         return 0 <= key <= 1_000_000
     return (isinstance(key, str) and re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_-]{0,63}", key)
-            and not PRIVATE.search(re.sub("[-_]", "", key)))
+            and not is_private_key(key))
 
 
 def safe_value(value):
     # Even an explicitly allowed field cannot include arbitrary free text or containers.
     if type(value) is str and re.fullmatch(r"[A-Za-z_][a-zA-Z_-]{0,15}|[+-]?[0-9]{1,10}", value):
-        return value if not PRIVATE.search(value) else None
+        return value if not is_private_key(value) else None
     if type(value) in (int, float) and abs(value) < 10**10:
         return value
     return None
-
-
-def limits(schema):
-    return {key: value for key, value in schema.items()
-            if (key == "type" and isinstance(value, str) and value in TYPES)
-            or (key in BOUNDS and type(value) in (int, float) and abs(value) <= 10**15
-                and math.isfinite(value) and (key not in {"minLength", "maxLength", "minItems", "maxItems"}
-                                             or (type(value) is int and value >= 0)))}
 
 
 class FieldError(BaseModel):
@@ -85,7 +68,11 @@ def field_schema(document, operation, loc):
         for _ in range(8):
             ref = schema.get("$ref")
             if not ref:
-                return schema
+                branch = non_null(schema)
+                if branch is schema:
+                    return schema
+                schema = branch
+                continue
             if not isinstance(ref, str) or not ref.startswith("#/components/schemas/"):
                 return {}
             schema = document.get("components", {}).get("schemas", {}).get(ref.split("/")[-1], {})
