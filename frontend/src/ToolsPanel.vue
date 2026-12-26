@@ -17,7 +17,7 @@ function reset() {
 }
 function submit() {
   if (!props.disabled) requestTools(state, props.run, props.original,
-    flag => emit('busy', flag), () => emit('stale'))
+    flag => emit('busy', flag), status => emit('stale', status))
 }
 watch([() => props.items, () => props.original], reset, {flush:'sync'})
 onBeforeUnmount(reset)

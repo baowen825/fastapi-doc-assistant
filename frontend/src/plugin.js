@@ -35,3 +35,12 @@ export function byId(rows, query) {
   const value = query.trim().toLowerCase()
   return rows.filter(row => row.diagnostic_id.includes(value))
 }
+
+export function expiredSelection(status, rows, identifier) {
+  if (status === 403) return {rows:[], failure:'本机会话已失效，请手动重新连接。', notice:''}
+  if (status === 404 && identifier) return {
+    rows:rows.filter(row => row.diagnostic_id !== identifier),
+    failure:'', notice:'这条故障已过期或清空，请重新选择。',
+  }
+  return null
+}

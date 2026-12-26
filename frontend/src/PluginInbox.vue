@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { asQuestion, byId, createClient } from './plugin.js'
+import { asQuestion, byId, createClient, expiredSelection } from './plugin.js'
 import Icon from './Icon.vue'
 import FieldLookup from './FieldLookup.vue'
 import ToolsPanel from './ToolsPanel.vue'
@@ -16,8 +16,10 @@ const query = ref('')
 const detail = ref(null)
 const notice = ref('')
 const failure = ref('')
-const busy = ref(false)
+const taskBusy = ref(false)
+const lookupBusy = ref(false)
 const toolsBusy = ref(false)
+const busy = computed(() => taskBusy.value || lookupBusy.value || toolsBusy.value)
 const joining = ref(false)
 const newName = ref('')
 const confirmation = ref('')
@@ -42,15 +44,16 @@ function reset() {
 async function task(work, silent = false) {
   if (busy.value) return
   const turn = ++revision
-  if (!silent) busy.value = true
+  if (!silent) taskBusy.value = true
   failure.value = ''
   try { await work(turn) }
   catch (error) {
     if (turn !== revision) return
+    if (error.status === 403) return staleSelection(403)
     detail.value = null
     rows.value = []
     failure.value = error instanceof TypeError ? '无法连接本机助手，请检查启动窗口。' : error.message
-  } finally { if (turn === revision) busy.value = false }
+  } finally { if (turn === revision) taskBusy.value = false }
 }
 
 async function reload(turn) {
@@ -82,15 +85,35 @@ function changeProject(name) {
 }
 
 async function read(identifier, turn, scroll = false) {
-  const result = await api(prefix.value + '/recent/' + identifier)
+  let result
+  try { result = await api(prefix.value + '/recent/' + identifier) }
+  catch (error) {
+    if (turn !== revision) return
+    if (error.status === 404) return staleSelection(404, identifier)
+    throw error
+  }
   if (turn !== revision || result.project !== project.value || result.diagnostic_id !== identifier) return
   detail.value = result
   await nextTick()
   if (scroll && window.innerWidth <= 760) display.value?.scrollIntoView({ block:'start' })
 }
 
-function lookup(consent) {
-  return api(prefix.value + '/recent/' + detail.value.diagnostic_id + '/tool', 'POST', consent)
+async function lookup(consent) {
+  if (busy.value || !detail.value) return
+  const current = detail.value
+  const turn = ++revision
+  lookupBusy.value = true
+  let status
+  try { return await api(prefix.value + '/recent/' + current.diagnostic_id + '/tool', 'POST', consent) }
+  catch (error) {
+    status = error.status
+    throw error
+  } finally {
+    if (turn === revision && detail.value === current) {
+      lookupBusy.value = false
+      if (status) staleSelection(status, current.diagnostic_id)
+    }
+  }
 }
 
 function selectTools(payload) {
@@ -102,9 +125,18 @@ function pausePolling(pending) {
   toolsBusy.value = pending
 }
 
-function staleSelection() {
+function staleSelection(status, identifier = detail.value?.diagnostic_id) {
+  const view = expiredSelection(status, rows.value, identifier)
+  if (!view) return
   detail.value = null
-  notice.value = '会话或故障已失效，请刷新后重新选择。'
+  rows.value = view.rows
+  notice.value = view.notice
+  failure.value = view.failure
+  if (status === 403) {
+    projects.value = []
+    joining.value = false
+    confirmation.value = ''
+  }
 }
 
 function openRow(identifier) {
@@ -156,7 +188,7 @@ onMounted(() => {
   connect()
   timer = setInterval(() => {
     if (canPoll({hidden:document.hidden, failed:failure.value, confirming:confirmation.value,
-      joining:joining.value, pending:toolsBusy.value})) task(reload, true)
+      joining:joining.value, pending:busy.value})) task(reload, true)
   }, 5000)
 })
 onUnmounted(() => { revision++; clearInterval(timer) })
@@ -287,7 +319,7 @@ setup(app, project="{{ project }}")</pre>
               :items="detail.suggestions" :run="selectTools" :disabled="busy"
               @busy="pausePolling" @stale="staleSelection"/>
             <FieldLookup :key="detail.project + '/' + detail.diagnostic_id" :items="detail.suggestions"
-              :run="lookup" :disabled="busy || toolsBusy"
+              :run="lookup" :disabled="busy"
               :example="isDemo && detail.suggestions[0]?.candidate === '123' ? orderRun : undefined"/>
             <p class="id">故障编号 <code>{{ detail.diagnostic_id }}</code></p>
             <div class="foot">

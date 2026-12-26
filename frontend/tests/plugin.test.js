@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createClient, asQuestion, byId } from '../src/plugin.js'
+import { createClient, asQuestion, byId, expiredSelection } from '../src/plugin.js'
+import { canPoll, newSelection, requestTools } from '../src/tools.js'
+import { readFileSync } from 'node:fs'
 
 test('session stays in a header and stale sessions require an explicit reconnect', async () => {
   const requests = []
@@ -37,6 +39,33 @@ test('filter by id, never guess a row from a similar message', () => {
   assert.deepEqual(byId(rows, '120'), rows)
   assert.deepEqual(byId(rows, '0000'), [])
   assert.deepEqual(byId(rows, ''), rows)
+})
+
+test('tool errors preserve status, 403 stops polling, 404 removes only the expired row', async () => {
+  const rows = [{diagnostic_id:'one'}, {diagnostic_id:'two'}]
+  for (const status of [403,404]) {
+    let view
+    const state = {...newSelection(),consent:true}
+    await requestTools(state, async () => { throw {status} }, undefined, undefined,
+      code => { view = expiredSelection(code, rows, 'two') })
+    assert.deepEqual(view.rows, status === 403 ? [] : [rows[0]])
+    assert.equal(canPoll({failed:view.failure}), status === 404)
+    assert.match(view.failure || view.notice, status === 403 ? /重新连接/ : /过期/)
+    assert.equal(state.pending, false)
+  }
+  assert.equal(expiredSelection(500, rows, 'two'), null)
+  assert.equal(rows.length, 2)
+})
+
+test('single and multi tool calls lock both controls and invalidate background refreshes', () => {
+  const read = name => readFileSync(new URL('../src/' + name, import.meta.url), 'utf8')
+  const inbox = read('PluginInbox.vue')
+  assert.match(inbox, /taskBusy\.value \|\| lookupBusy\.value \|\| toolsBusy\.value/)
+  assert.match(inbox, /pending:busy\.value/)
+  assert.match(inbox, /async function lookup[\s\S]*?\+\+revision[\s\S]*?finally[\s\S]*?turn === revision && detail\.value === current/)
+  assert.match(inbox, /<ToolsPanel[^>]+:disabled="busy"/)
+  assert.match(inbox, /<FieldLookup[^>]+:disabled="busy"/)
+  assert.match(read('ToolsPanel.vue'), /emit\('stale', status\)/)
 })
 
 test('tool lookup sends one-time confirmation only after the session opens', async () => {

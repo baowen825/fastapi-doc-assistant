@@ -107,7 +107,7 @@ export async function requestTools(state, run, original, onBusy = () => {}, onSt
   } catch (error) {
     if (revision !== state.revision) return
     state.error = '未能完成只读核对，请检查本机服务或重新选择。'
-    if ([403,404].includes(error?.status)) onStale()
+    if ([403,404].includes(error?.status)) onStale(error.status)
   } finally {
     if (revision === state.revision) {
       state.pending = false
