@@ -11,6 +11,10 @@
 !repair_preview.py
 !preview_protocol.py
 !preview_evidence.py
+!workflow_api.py
+!workflow_store.py
+!workflow_engine.py
+!workflow_protocol.py
 !fastapi_assistant/
 !fastapi_assistant/*.py
 !context_budget.py

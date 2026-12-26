@@ -1,5 +1,6 @@
 """Opt-in, bounded read-only tool selection. No writes, retries or generated prose."""
 import os
+from contextvars import copy_context
 from threading import BoundedSemaphore, Event, Thread
 from time import monotonic
 
@@ -63,7 +64,8 @@ def _bounded(operation, deadline, limit, *, slots=None):
     if not slots.acquire(blocking=False):
         raise RuntimeError("worker capacity exhausted")
     try:
-        Thread(target=worker, daemon=True).start()
+        # Carry the caller's log/privacy context into model and validation workers.
+        Thread(target=copy_context().run, args=(worker,), daemon=True).start()
     except RuntimeError:
         slots.release()
         raise
@@ -80,7 +82,7 @@ def _bounded(operation, deadline, limit, *, slots=None):
     return value
 
 
-def _request(api_key, payload, remaining, check_current):
+def _request(api_key, payload, remaining, check_current, before_send=lambda: None):
     seconds = remaining()
     timeout = httpx2.Timeout(connect=min(seconds, 3), pool=min(seconds, 1),
                              write=min(seconds, 3), read=seconds)
@@ -89,6 +91,7 @@ def _request(api_key, payload, remaining, check_current):
                     timeout=timeout, follow_redirects=False)) as client:
         check_current()
         remaining()
+        before_send()
         reply = client.chat.completions.create(model=MODEL, **payload, max_tokens=OUTPUT,
                                                extra_body={"thinking": {"type": "disabled"}})
         if not reply.choices or len(reply.choices) != 1:
@@ -122,7 +125,7 @@ def _pair(messages, call, result, available, count):
             result = {**result, "items": [{**row, "ref": n} for n, row in enumerate(required, 1)]}
 
 
-def explain_with_tools(items, consent, check_current=lambda: None, *, started=None):
+def explain_with_tools(items, consent, check_current=lambda: None, *, started=None, reserve_request=None):
     started = monotonic() if started is None else started
     deadline = started + TOTAL_SECONDS
     trace = {"model_requests": 0, "tool_calls": 0, "steps": []}
@@ -151,8 +154,14 @@ def explain_with_tools(items, consent, check_current=lambda: None, *, started=No
             if monotonic() >= deadline:
                 raise TimeoutError
             def request_model(left):
-                trace["model_requests"] += 1
-                return _request(key, payload, left, check_current)
+                def before_send():
+                    number = trace["model_requests"] + 1
+                    if reserve_request is not None:
+                        reserve_request(number)
+                        check_current()
+                        left()
+                    trace["model_requests"] = number
+                return _request(key, payload, left, check_current, before_send)
 
             choice = _bounded(request_model, deadline, MODEL_SECONDS)
             check_current()

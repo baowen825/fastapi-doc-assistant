@@ -1,20 +1,20 @@
 import argparse
 import sys
 
-import chromadb
-
 from build_index import COLLECTION_NAME, INDEX_DIR, load_embedding_model
 from error_hints import RULES, build_search_queries, search_targets
 
 
 def search_docs(question, limit=3):
+    import chromadb
+
     try:
-        return _search_docs(question, limit)
+        return _search_docs(question, limit, chromadb)
     except chromadb.errors.ChromaError as exc:
         raise RuntimeError("本地向量库暂时不可用。") from exc
 
 
-def _search_docs(question, limit):
+def _search_docs(question, limit, chromadb):
     question = question.strip()
     if not question:
         raise ValueError("请输入要查的问题。")

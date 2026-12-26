@@ -10,6 +10,8 @@ FROM python:3.13-slim-bookworm
 ENV PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app \
     FRONTEND_DIR=/app/site \
+    WORKFLOW_CONTAINER=1 \
+    WORKFLOW_DIR=/app/data/workflows \
     HF_HOME=/app/data/huggingface
 
 RUN apt-get update \
@@ -25,11 +27,13 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 RUN groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --home-dir /app/data --no-create-home app \
-    && mkdir /app/data \
-    && chown app:app /app/data
+    && mkdir -p /app/data/workflows \
+    && chown app:app /app/data /app/data/workflows \
+    && chmod 700 /app/data/workflows
 COPY main.py case_history.py repair.py repair_copy.py tool_calling.py context_budget.py contracts.py order_example.py order_demo.py init_db.py error_hints.py evidence.py ranking.py retrieval.py read_sources.py split_document.py build_index.py search_docs.py ./
 COPY multi_tools.py tool_protocol.py ./
 COPY repair_preview.py preview_protocol.py preview_evidence.py ./
+COPY workflow_api.py workflow_store.py workflow_engine.py workflow_protocol.py ./
 COPY fastapi_assistant/__init__.py fastapi_assistant/capture.py fastapi_assistant/events.py fastapi_assistant/pairing.py fastapi_assistant/safety.py ./fastapi_assistant/
 COPY --chown=app:app data/sources.json ./data/
 COPY --from=frontend /build/dist ./site/

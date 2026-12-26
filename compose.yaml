@@ -5,6 +5,7 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      WORKFLOW_ORIGIN: ${WORKFLOW_ORIGIN:-}
     volumes:
       - app-data:/app/data
 

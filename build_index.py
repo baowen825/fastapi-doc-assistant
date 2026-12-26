@@ -2,8 +2,6 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-import chromadb
-
 
 PROJECT_DIR = Path(__file__).resolve().parent
 INDEX_DIR = PROJECT_DIR / "data" / "chroma"
@@ -22,6 +20,8 @@ def load_embedding_model():
 
 
 def build_index(index_dir=INDEX_DIR):
+    import chromadb
+
     chunks_file = PROJECT_DIR / "data" / "chunks.json"
     chunks = json.loads(chunks_file.read_text(encoding="utf-8"))
     if not chunks:

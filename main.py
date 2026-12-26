@@ -22,9 +22,11 @@ from multi_tools import explain_with_tools
 from tool_protocol import repair_body
 from preview_protocol import PreviewInput, PreviewResult, preview_body, preview_request_schema
 from repair_preview import InvalidPreview, preview_repairs
+from workflow_api import router as workflow_router, workflow_lifespan
 
 load_dotenv()
-app = FastAPI()
+app = FastAPI(lifespan=workflow_lifespan)
+app.include_router(workflow_router)
 app.include_router(demo_router)
 app.include_router(case_router)
 logger = logging.getLogger("uvicorn.error")

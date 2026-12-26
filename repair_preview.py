@@ -143,16 +143,20 @@ def _replacements(additions, items, actions, drafts):
     return replace
 
 
-def preview_repairs(data: PreviewInput, *, selector=None, started=None):
+def preview_repairs(data: PreviewInput, *, selector=None, started=None, check_current=None):
     """Select only among local operations. No copy/export, persistence or network client."""
     deadline = (monotonic() if started is None else started) + TOTAL_SECONDS
     usage, review, rounds = Usage(), Review(), []
 
     def finish(status, reason):
+        if check_current is not None:
+            check_current()
         return PreviewResult(status=status, stop_reason=reason, rounds=rounds,
                              review=review, usage=usage)
 
     def stage(operation):
+        if check_current is not None:
+            check_current()
         return _bounded(lambda _: operation(), deadline, CHECK_SECONDS, slots=_LOCAL_SLOTS)
 
     def check_time(reserve=0):

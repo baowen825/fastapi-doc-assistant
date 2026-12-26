@@ -23,7 +23,8 @@ def local_application(port, enabled=True):
     # The normal ASGI app (including Docker) never exposes the plugin inbox.
     from fastapi import FastAPI
     from plugin_inbox import PluginInbox
-    local = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    from workflow_api import workflow_lifespan
+    local = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=workflow_lifespan)
     local.include_router(PluginInbox(port).router)
     local.mount("/", app)
     return local
