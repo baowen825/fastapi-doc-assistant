@@ -116,10 +116,24 @@ setup(
 3. 每轮按 3000 个估算 token 控制输入与输出，预留 256 个输出 token。整次最多 3 次模型请求、2 次工具执行、0 次重试。网络分阶段超时，单次模型最多等待 8 秒，单次工具最多等待 2 秒，整次用 20 秒单调截止时间。超时停止等待，迟到结果丢弃。已发出的请求可能继续执行并计费。
 4. 终答只能选已执行且非空的步骤，或针对允许的缺口追问。本机渲染中文，引用 `[2.1]` 表示第 2 步的第 1 条依据。返回 `route`、`answer`、`suggestions` 和 `tool`。检查 `tool.status` 区分 local、fallback、completed。多调用整批拒绝，非法参数、重复调用、无效终答和超时均保留本地建议。完成核对不代表请求已修复。
 
+<a id="v254"></a>
+
+## V2.5.4 本地预演与一次纠错
+
+插件采集可能过滤或截断数据，插件没有预演接口。请到「请求导入」提供完整脱敏请求、422 和匹配的 OpenAPI，用本地规则生成建议后点「预演当前草稿与候选」。
+
+1. 普通网页向 `POST /ask/repair/preview` 提交 `original`、可选的 `drafts` 和 `demo`。上限 2 MiB。草稿只含从 1 开始的 `error_index` 和标量 `value`，最多 20 项。须保留空查询对象 `{}`，省略表示未知。预演没有云端授权开关，不读取历史。
+2. 先在原样上复现错误，再在独立副本上静态检查。仅显式选择且匹配内置订单示例时额外在进程内复测。缺业务值、接口变化、遇到敏感项、两种检查冲突或 `skipped` 非空都会停止。即使状态为 `invalid`，也可能同时存在未检查项，例如声明了请求头的接口。
+3. 只对出现新错误的同一位置尝试不同的本机候选。其余项冻结。第二轮必须消除新增问题，两种检查均未退步且至少一种有改善才会推荐。每组检查最多等待 2 秒，总期限 20 秒，超时丢弃迟到结果。
+4. 「查看模拟回放」使用静态数据。假设原数字是 `123`，字段要求字符串且 `minLength` 为 3，首轮草稿 `"ab"` 太短，第二轮候选 `"123"` 通过静态检查。回放不联网、不填入当前请求。静态通过或示例 HTTP 200 都不能证明真实业务已修复。
+5. 填入建议后需自行逐项确认。只有「生成副本并验证」会调用 `/ask/repair/copy` 并提供导出。修改草稿、勾选、换页或更换样本会清除旧结果。
+
+开发测试可向 `repair_preview.preview_repairs` 注入 `selector(payload, *, timeout)`，仅允许按序号选操作。HTTP 入口始终走本机规则。
+
 ## 开发验证
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q test_plugin_sdk.py test_plugin_inbox.py test_plugin_start.py test_tool_calling.py test_multi_tools.py test_tools_offline.py
+.\.venv\Scripts\python.exe -m pytest -q test_plugin_sdk.py test_plugin_inbox.py test_plugin_start.py test_tool_calling.py test_multi_tools.py test_tools_offline.py test_repair_preview.py test_preview_selector.py
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 ```

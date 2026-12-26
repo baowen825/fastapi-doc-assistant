@@ -95,6 +95,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
     <section v-show="tab === 'ask'"><Diagnosis :key="inspection" :form="form" :active="tab === 'ask'"/></section>
     <section v-show="tab === 'schema'"><ContractPanel :form="form" :fixture="fixture" @sample="setSample"/></section>
     <PluginInbox v-if="tab === 'plugin'" @inspect="inspect"/>
+    <p class="note" v-if="tab === 'plugin'">插件记录可能已过滤或截断。如需本地预演，请到<a href="#import">请求导入</a>重新提供完整脱敏请求、422 和接口定义。</p>
     <CaseHistory v-if="tab === 'history'" :key="caseId" :case-id="caseId" @inspect="inspect"/>
   </main>
 </template>

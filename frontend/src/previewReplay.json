@@ -1,0 +1,9 @@
+{
+  "version": "2.5.4",
+  "run": "mock",
+  "rounds": [
+    {"n": 1, "op": "user_draft", "static": "invalid", "new_codes": ["minLength"], "demo": "not_run"},
+    {"n": 2, "op": "stringify_number", "static": "passed", "new_codes": [], "demo": "not_run"}
+  ],
+  "stop": "await_confirmation"
+}

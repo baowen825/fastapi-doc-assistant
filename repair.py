@@ -59,7 +59,7 @@ def lookup(root, keys):
             return UNKNOWN
         if isinstance(root, dict) and isinstance(key, str):
             root = root.get(key, ABSENT)
-        elif isinstance(root, list) and isinstance(key, int) and 0 <= key < len(root):
+        elif isinstance(root, list) and type(key) is int and 0 <= key < len(root):
             root = root[key]
         else:
             return ABSENT

@@ -1,13 +1,17 @@
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, parseJSON } from './api.js'
 import Icon from './Icon.vue'
 import FieldLookup from './FieldLookup.vue'
 import ToolsPanel from './ToolsPanel.vue'
 import RepairCopy from './RepairCopy.vue'
+import PreviewPanel from './PreviewPanel.vue'
+import example from './previewReplay.json'
+import { clearPreview, previewState, runPreview, togglePreviewReplay } from './repairPreview.js'
 
 const props = defineProps({ preview: Object, fixture: Object, active: Boolean })
 const toolsBusy = ref(false)
+const trial = reactive(previewState())
 const model = ref(false)
 const spec = ref('')
 const result = ref(null)
@@ -31,19 +35,19 @@ const states = { absent:'未提供', unknown:'无法定位', hidden:'已隐藏',
 const labels = { type:'类型', minimum:'最小值', maximum:'最大值', minLength:'最短长度',
   maxLength:'最长长度', minItems:'最少项数', maxItems:'最多项数', exclusiveMinimum:'大于', exclusiveMaximum:'小于' }
 
-let revision = 0
 watch([() => props.preview, spec, model], () => {
-  revision++
   original.value = null
   discard()
   result.value = null
   failure.value = ''
-})
+}, {flush:'sync'})
+watch(() => props.active, discard, {flush:'sync'})
+onBeforeUnmount(discard)
 
 async function suggest() {
   if (pending.value) return
-  const current = ++revision
   discard()
+  const current = trial.revision
   result.value = null
   failure.value = ''
   pending.value = true
@@ -54,14 +58,14 @@ async function suggest() {
     // No headers, host, raw curl or original error values. Omitted fields stay unknown.
     const source = { method, path, query:request?.query, body:request?.body, detail:errors.detail, document }
     const data = await api('repair', { ...source, use_model:model.value })
-    if (current === revision) {
+    if (current === trial.revision) {
       original.value = source
       edits.value = data.suggestions.map(editorFor)
       result.value = data
       await reveal(summary)
     }
   } catch (err) {
-    if (current === revision) failure.value = err.message
+    if (current === trial.revision) failure.value = err.message
   } finally {
     pending.value = false
   }
@@ -80,22 +84,55 @@ function editorFor(item, _, all) {
   const editable = ['found','absent'].includes(item.state) && item.action !== 'check_request' &&
     item.target.length > 1 && all.filter(s => JSON.stringify(s.target) === key).length === 1
   return {
-    editable, text:item.candidate ?? '', confirmed:false,
+    editable, text:item.candidate ?? '', confirmed:false, dirty:false,
     format:item.target[0] === 'body' &&
       (['integer','number','boolean'].includes(item.constraints.type) || item.type === 'int_parsing') ? 'literal' : 'text',
   }
 }
 
-function discard() {
+function clearCopy() {
   copy.value = null
   copyError.value = ''
+}
+
+function invalidate() {
+  clearCopy()
+  clearPreview(trial)
+}
+
+function clearApprovals() {
+  clearCopy()
   edits.value.forEach(entry => entry.confirmed = false)
 }
 
+function discard() {
+  clearApprovals()
+  clearPreview(trial)
+}
+
 function changed(entry) {
+  entry.dirty = true
   entry.confirmed = false
-  copy.value = null
-  copyError.value = ''
+  invalidate()
+}
+
+function rehearse() {
+  if (!props.active || !original.value || trial.pending || copyPending.value) return
+  clearApprovals()
+  return runPreview(trial, api, original.value, edits.value, props.preview.sample, parseValue)
+}
+
+function showExample() {
+  clearApprovals()
+  togglePreviewReplay(trial, example)
+}
+
+function adopt(rows) {
+  for (const { error_index } of rows) {
+    const i = error_index - 1
+    edits.value[i] = editorFor(result.value.suggestions[i], i, result.value.suggestions)
+  }
+  discard()
 }
 
 function parseValue(entry) {
@@ -107,8 +144,8 @@ function parseValue(entry) {
 }
 
 async function verify() {
-  if (copyPending.value || !edits.value.some(entry => entry.confirmed)) return
-  const current = revision
+  if (trial.pending || copyPending.value || !edits.value.some(entry => entry.confirmed)) return
+  const current = trial.revision
   copyPending.value = true
   copyError.value = ''
   copy.value = null
@@ -120,12 +157,12 @@ async function verify() {
       changes.push({ target, state, old:old ?? null, value:parseValue(entry), confirmed:true })
     })
     const data = await api('repair/copy', { original:original.value, changes, demo:props.preview.sample })
-    if (current === revision) {
+    if (current === trial.revision && props.active && data?.copy && Array.isArray(data.changes)) {
       copy.value = data
       await reveal(output)
     }
   } catch (err) {
-    if (current === revision) copyError.value = err.message
+    if (current === trial.revision) copyError.value = err.message
   } finally {
     copyPending.value = false
   }
@@ -188,13 +225,16 @@ async function verify() {
           </div>
           <label class="option">
             <input type="checkbox" v-model="edits[index].confirmed" :aria-label="'确认修改 '+item.target.join('.')"
-              :disabled="copyPending || !edits[index].text.trim()" @change="copy = null; copyError = ''"/>
+              :disabled="copyPending || !edits[index].text.trim()" @change="invalidate"/>
             确认修改 {{item.target.join('.')}}
           </label>
         </div>
         <small v-else>请先核对原请求，此项无法直接修改。</small>
       </article>
-      <ToolsPanel v-if="active && result.mode === 'local'" :key="revision" :items="result.suggestions"
+      <PreviewPanel v-if="active && result.mode === 'local'" :suggestions="result.suggestions"
+        :state="trial" :disabled="pending || copyPending || toolsBusy"
+        @run="rehearse" @replay="showExample" @adopt="adopt"/>
+      <ToolsPanel v-if="active && result.mode === 'local'" :key="trial.revision" :items="result.suggestions"
         :run="selectTools" :original="original" :disabled="pending || copyPending" @busy="toolsBusy = $event"/>
       <FieldLookup v-if="result.mode === 'local'" :items="result.suggestions"
         :run="lookup" :disabled="pending || copyPending || toolsBusy"/>
@@ -203,12 +243,12 @@ async function verify() {
         <div class="row controls">
           <small>仅修改勾选项 · 保留原请求</small>
           <button type="button" class="primary" @click="verify"
-            :disabled="copyPending || !edits.some(entry => entry.confirmed)">
+            :disabled="trial.pending || copyPending || !edits.some(entry => entry.confirmed)">
             {{copyPending ? '验证中…' : '生成副本并验证'}}
           </button>
         </div>
         <p v-if="copyError" role="alert" class="error">{{copyError}}</p>
-        <div v-if="copy" ref="output">
+        <div v-if="copy && active" ref="output">
           <RepairCopy :result="copy" :preview="preview" @discard="discard"/>
         </div>
       </template>

@@ -8,6 +8,9 @@
 !tool_calling.py
 !multi_tools.py
 !tool_protocol.py
+!repair_preview.py
+!preview_protocol.py
+!preview_evidence.py
 !fastapi_assistant/
 !fastapi_assistant/*.py
 !context_budget.py

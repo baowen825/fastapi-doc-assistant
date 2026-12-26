@@ -21,11 +21,16 @@ def is_private_key(key):
 
 def non_null(schema):
     """Only unwrap an unambiguous nullable branch for navigation and display."""
-    branches = schema.get("anyOf")
-    if isinstance(branches, list) and all(isinstance(b, dict) for b in branches):
+    if not isinstance(schema, dict):
+        return {}
+    for _ in range(8):
+        branches = schema.get("anyOf")
+        if not isinstance(branches, list) or not all(isinstance(b, dict) for b in branches):
+            break
         concrete = [b for b in branches if b.get("type") != "null"]
-        if len(concrete) == 1 and len(concrete) < len(branches):
-            return {**concrete[0], **{k: v for k, v in schema.items() if k != "anyOf"}}
+        if len(concrete) != 1 or len(concrete) == len(branches):
+            break
+        schema = {**concrete[0], **{k: v for k, v in schema.items() if k != "anyOf"}}
     return schema
 
 

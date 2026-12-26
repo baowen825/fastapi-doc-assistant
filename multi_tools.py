@@ -32,10 +32,11 @@ class BudgetExceeded(Exception):
     pass
 
 
-def _bounded(operation, deadline, limit):
+def _bounded(operation, deadline, limit, *, slots=None):
     """Bound waiting, not the OS thread. A timed-out worker cannot initiate another turn."""
     end = min(deadline, monotonic() + limit)
-    slots = _WORKER_SLOTS
+    if slots is None:
+        slots = _WORKER_SLOTS
     cancelled, finished = Event(), Event()
     outcome = []
 

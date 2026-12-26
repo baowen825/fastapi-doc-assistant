@@ -168,32 +168,47 @@ def parameter_value(value, schema):
     return value
 
 
-def validate_sample(spec: ContractInput, sample: RequestSample, *, skip_headers=False):
+class IssueLimit(ValueError):
+    pass
+
+
+def validate_sample(spec: ContractInput, sample: RequestSample, *, skip_headers=False,
+                    include_locations=False):
     op, path, skipped = read_operation(spec)
     supplied = {"path":path, "query":sample.query,
                 "header":{key.lower():val for key,val in sample.headers.items()}}
     issues = []
+    required = set()
 
-    def check(field, value, schema):
+    def record(loc, rule, expected):
+        if rule == "required":
+            if loc in required:
+                return
+            required.add(loc)
+        if len(issues) >= 100:
+            raise IssueLimit("错误过多，请分批检查。")
+        field = loc[0] + "".join(f"[{i}]" if type(i) is int else "." + i for i in loc[1:])
+        issue = {"field": field, "rule": rule, "expected": expected}
+        if include_locations:
+            issue["loc"] = loc
+        issues.append(issue)
+
+    def check(prefix, value, schema):
         for err in Draft202012Validator(schema).iter_errors(value):
-            name = field + "".join(f"[{i}]" if isinstance(i, int) else "."+i for i in err.path)
+            loc = (*prefix, *err.path)
             if err.validator == "additionalProperties" and err.validator_value is False:
                 for key in sorted(err.instance.keys() - err.schema.get("properties", {}).keys()):
-                    issues.append({"field":name+"."+key, "rule":"additionalProperties", "expected":False})
+                    record((*loc, key), "additionalProperties", False)
             elif err.validator == "required":
                 for k in err.validator_value:
                     if k not in err.instance:
-                        issue = {"field": name+"."+k, "rule":"required", "expected": True}
-                        if issue not in issues:
-                            issues.append(issue)
+                        record((*loc, k), "required", True)
             else:
-                issues.append({"field":name, "rule":err.validator, "expected":err.validator_value})
-            if len(issues) > 100:
-                raise ValueError("错误过多，请分批检查。")
+                record(loc, err.validator, err.validator_value)
 
     for param in op["parameters"]:
         where, key = param["in"], param["name"]
-        field = where + "." + key
+        field = (where, key)
         if where == "header":
             if skip_headers:
                 if "请求头" not in skipped:
@@ -202,14 +217,14 @@ def validate_sample(spec: ContractInput, sample: RequestSample, *, skip_headers=
             key = key.lower()
         if key not in supplied[where]:
             if param["required"]:
-                issues.append({"field":field, "rule":"required", "expected":True})
+                record(field, "required", True)
         else:
             check(field, parameter_value(supplied[where][key], param["schema"]), param["schema"])
     if "body" in op:
         if "body" in sample.model_fields_set:
-            check("body", sample.body, op["body"]["schema"])
+            check(("body",), sample.body, op["body"]["schema"])
         elif op["body"]["required"]:
-            issues.append({"field":"body", "rule":"required", "expected":True})
+            record(("body",), "required", True)
     elif "body" in sample.model_fields_set:
         skipped.append("未声明请求体")
     status = "invalid" if issues else "partial" if skipped else "passed"

@@ -51,23 +51,23 @@ def encode(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
 
-async def _body(request, schema, *, max_bytes):
+async def _body(request, schema, *, max_bytes, label="只读工具", started_attr="tools_started"):
     # Validate raw bytes first. FastAPI's default JSON handling collapses duplicate keys.
-    request.state.tools_started = monotonic()
+    setattr(request.state, started_attr, monotonic())
     try:
         if request.headers.get("content-type", "").partition(";")[0].strip().lower() != "application/json":
             raise ValueError("expected JSON")
         if int(request.headers.get("content-length", "0")) > max_bytes:
-            raise HTTPException(413, "只读工具请求体过大。")
+            raise HTTPException(413, f"{label}请求体过大。")
         raw = bytearray()
         async for chunk in request.stream():
             if len(raw) + len(chunk) > max_bytes:
-                raise HTTPException(413, "只读工具请求体过大。")
+                raise HTTPException(413, f"{label}请求体过大。")
             raw.extend(chunk)
         data = strict_json_loads(raw.decode("utf-8"))
         return schema.model_validate(data)
     except (ValueError, TypeError, OverflowError, RecursionError):
-        raise HTTPException(422, "请求格式不符合只读工具协议，请检查字段与 JSON。") from None
+        raise HTTPException(422, f"请求格式不符合{label}协议，请检查字段与 JSON。") from None
 
 
 async def repair_body(request: Request):

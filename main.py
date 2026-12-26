@@ -20,6 +20,8 @@ from repair_copy import CopyInput, build_copy
 from tool_calling import RepairLookup, explain_with_tool
 from multi_tools import explain_with_tools
 from tool_protocol import repair_body
+from preview_protocol import PreviewInput, PreviewResult, preview_body, preview_request_schema
+from repair_preview import InvalidPreview, preview_repairs
 
 load_dotenv()
 app = FastAPI()
@@ -126,6 +128,14 @@ def select_tools(request: Request, data: RepairLookup = Depends(repair_body)):
     except (ValueError, TypeError, ArithmeticError, RecursionError):
         raise HTTPException(422, "请核对报错、脱敏请求与接口定义。") from None
     return {**result, **explain_with_tools(result["suggestions"], data, started=request.state.tools_started)}
+
+
+@app.post("/ask/repair/preview", response_model=PreviewResult, openapi_extra=preview_request_schema())
+def preview_request(request: Request, data: PreviewInput = Depends(preview_body)):
+    try:
+        return preview_repairs(data, started=request.state.preview_started)
+    except InvalidPreview:
+        raise HTTPException(422, "请核对草稿、报错位置与本机接口定义。") from None
 
 
 @app.post("/ask/repair/copy")
