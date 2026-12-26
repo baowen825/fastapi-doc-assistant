@@ -4,16 +4,21 @@ import { asQuestion, byId, createClient, expiredSelection } from './plugin.js'
 import Icon from './Icon.vue'
 import FieldLookup from './FieldLookup.vue'
 import ToolsPanel from './ToolsPanel.vue'
+import LocalDiagnosisCard from './LocalDiagnosisCard.vue'
+import { fromPlugin, sameRecord } from './localDiagnosis.js'
 import { canPoll } from './tools.js'
 import orderRun from './orderToolRun.json'
 
-defineEmits(['inspect'])
+const emit = defineEmits(['inspect','reimport'])
 const api = createClient()
 const projects = ref([])
 const project = ref('demo')
 const rows = ref([])
 const query = ref('')
 const detail = ref(null)
+const localOpen = ref(false)
+const detailsOpen = ref(false)
+const card = computed(() => localOpen.value && detail.value ? fromPlugin(detail.value) : null)
 const notice = ref('')
 const failure = ref('')
 const taskBusy = ref(false)
@@ -28,11 +33,12 @@ const isDemo = computed(() => project.value === 'demo')
 const visible = computed(() => byId(rows.value, query.value))
 const prefix = computed(() => 'projects/' + encodeURIComponent(project.value))
 watch([visible, detail], ([matches, current]) => {
-  if (current && !matches.some(row => row.diagnostic_id === current.diagnostic_id)) detail.value = null
+  if (current && !matches.some(row => sameRecord(current, project.value, row))) detail.value = null
 })
 const time = timestamp => new Date(timestamp * 1000).toLocaleTimeString('zh-CN', { hour12: false })
 const short = identifier => identifier.slice(0, 8)
 let timer
+let active = true
 let revision = 0
 
 function reset() {
@@ -60,7 +66,7 @@ async function reload(turn) {
   const result = await api(prefix.value + '/recent')
   if (turn !== revision) return
   rows.value = result
-  if (detail.value && !result.some(row => row.diagnostic_id === detail.value.diagnostic_id)) {
+  if (detail.value && !result.some(row => sameRecord(detail.value, project.value, row))) {
     detail.value = null
     notice.value = '这条故障已过期或清空，请重新选择。'
   }
@@ -84,7 +90,11 @@ function changeProject(name) {
   task(reload)
 }
 
-async function read(identifier, turn, scroll = false) {
+async function read(identifier, turn, scroll = false, localOnly = false) {
+  const selected = visible.value.find(row => row.diagnostic_id === identifier)
+  if (!active || turn !== revision || !selected) return
+  detail.value = null
+  detailsOpen.value = false
   let result
   try { result = await api(prefix.value + '/recent/' + identifier) }
   catch (error) {
@@ -92,7 +102,12 @@ async function read(identifier, turn, scroll = false) {
     if (error.status === 404) return staleSelection(404, identifier)
     throw error
   }
-  if (turn !== revision || result.project !== project.value || result.diagnostic_id !== identifier) return
+  if (!active || turn !== revision || !visible.value.includes(selected)) return
+  if (!sameRecord(result, project.value, selected)) {
+    notice.value = '故障记录已变化，请刷新后重新选择。'
+    return
+  }
+  localOpen.value = localOnly
   detail.value = result
   await nextTick()
   if (scroll && window.innerWidth <= 760) display.value?.scrollIntoView({ block:'start' })
@@ -139,9 +154,17 @@ function staleSelection(status, identifier = detail.value?.diagnostic_id) {
   }
 }
 
-function openRow(identifier) {
-  confirmation.value = ''
-  task(turn => read(identifier, turn, true))
+function openRow(identifier, localOnly = false) {
+  if (busy.value) return
+  confirmation.value = notice.value = ''
+  task(turn => read(identifier, turn, true, localOnly))
+}
+
+function nextAction(action) {
+  if (busy.value || !detail.value) return
+  if (action === 'details') detailsOpen.value = true
+  if (action === 'ask') emit('inspect', asQuestion(detail.value))
+  if (action === 'reimport') emit('reimport')
 }
 
 function trigger() {
@@ -191,7 +214,7 @@ onMounted(() => {
       joining:joining.value, pending:busy.value})) task(reload, true)
   }, 5000)
 })
-onUnmounted(() => { revision++; clearInterval(timer) })
+onUnmounted(() => { active = false; revision++; clearInterval(timer) })
 </script>
 
 <template>
@@ -276,21 +299,27 @@ setup(app, project="{{ project }}")</pre>
           <input type="search" v-model="query" :disabled="busy" placeholder="按故障编号筛选" aria-label="按故障编号筛选"/>
           <div class="records">
             <p v-if="!visible.length" class="note">当前项目没有匹配的编号。</p>
-            <button v-for="item in visible" :key="item.diagnostic_id" class="record" :disabled="busy"
-              :aria-pressed="detail?.diagnostic_id === item.diagnostic_id" @click="openRow(item.diagnostic_id)">
-              <span class="row">
-                <b v-if="isDemo">{{ item.example ? '查询编号 ' + item.example : '未传查询编号' }}</b>
-                <b v-else>{{ item.loc.join('.') }}</b>
-                <small>{{ time(item.time) }}</small>
-              </span>
-              <span class="row">
-                <code>{{ item.method }} {{ item.route }}</code><small>#{{ short(item.diagnostic_id) }}</small>
-              </span>
-            </button>
+            <div v-for="item in visible" :key="item.diagnostic_id" class="record"
+              :class="{selected:detail?.diagnostic_id === item.diagnostic_id}">
+              <button class="summary" :disabled="busy" :aria-pressed="detail?.diagnostic_id === item.diagnostic_id"
+                @click="openRow(item.diagnostic_id)">
+                <span class="row">
+                  <b v-if="isDemo">{{ item.example ? '查询编号 ' + item.example : '未传查询编号' }}</b>
+                  <b v-else>{{ item.loc.join('.') }}</b>
+                  <small>{{ time(item.time) }}</small>
+                </span>
+                <span class="row">
+                  <code>{{ item.method }} {{ item.route }}</code><small>#{{ short(item.diagnostic_id) }}</small>
+                </span>
+              </button>
+              <button type="button" class="primary diagnose" :disabled="busy"
+                @click="openRow(item.diagnostic_id,true)"><Icon name="scan"/>一键本地排查</button>
+            </div>
           </div>
         </aside>
         <section ref="display" class="panel packet" aria-label="故障详情">
-          <template v-if="detail">
+          <LocalDiagnosisCard v-if="card" :report="card" @action="nextAction"/>
+          <template v-if="detail && (!card || detailsOpen)">
             <div class="row">
               <h2><Icon name="scan"/>故障详情</h2>
               <b class="status">{{ isDemo ? 'HTTP 422' : '校验失败' }}</b>
@@ -327,7 +356,7 @@ setup(app, project="{{ project }}")</pre>
               <button class="ghost" :disabled="busy" @click="$emit('inspect', asQuestion(detail))">带入排障问答 <Icon name="arrow"/></button>
             </div>
           </template>
-          <div v-else class="pending"><Icon name="scan"/><h3>选择一条故障</h3><p>按时间和编号查看本次请求的线索。</p></div>
+          <div v-else-if="!detail" class="pending"><Icon name="scan"/><h3>选择一条故障</h3><p>按时间和编号查看本次请求的线索。</p></div>
         </section>
       </div>
     </template>
@@ -369,7 +398,9 @@ setup(app, project="{{ project }}")</pre>
 .record code {font-size:13px;color:var(--muted)}
 .record small {font:12px var(--mono);flex-shrink:0}
 .record .row + .row {margin-top:6px}
-.record[aria-pressed=true] {border-color:var(--teal);background:var(--mint);box-shadow:inset 3px 0 var(--teal)}
+.record .summary {display:block;text-align:left;width:100%;padding:0}
+.diagnose {margin-top:10px;min-height:34px;padding:6px 12px;font-size:13px}
+.record.selected {border-color:var(--teal);background:var(--mint);box-shadow:inset 3px 0 var(--teal)}
 .record:hover {border-color:var(--teal)}
 .packet {scroll-margin-top:12px}
 .id {margin:9px 0 14px;font-size:13px;color:var(--muted)}

@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, parseJSON } from './api.js'
 import Icon from './Icon.vue'
 import FieldLookup from './FieldLookup.vue'
@@ -7,10 +7,16 @@ import ToolsPanel from './ToolsPanel.vue'
 import RepairCopy from './RepairCopy.vue'
 import PreviewPanel from './PreviewPanel.vue'
 import WorkflowPanel from './WorkflowPanel.vue'
+import LocalDiagnosisCard from './LocalDiagnosisCard.vue'
+import { fromImport } from './localDiagnosis.js'
 import example from './previewReplay.json'
 import { clearPreview, previewPayload, previewState, runPreview, togglePreviewReplay } from './repairPreview.js'
 
 const props = defineProps({ preview: Object, fixture: Object, active: Boolean })
+const emit = defineEmits(['add-request'])
+const card = ref(null)
+const advancedOpen = ref(false)
+const advanced = ref(null)
 const toolsBusy = ref(false)
 const trial = reactive(previewState())
 const model = ref(false)
@@ -31,42 +37,72 @@ const copyError = ref('')
 const copyPending = ref(false)
 const failure = ref('')
 const pending = ref(false)
+const busy = computed(() => pending.value || trial.pending || copyPending.value || toolsBusy.value)
+defineExpose({diagnose:() => suggest(true), busy})
 const modes = { local:'本地规则', model:'DeepSeek 选择 · 格式已校验', fallback:'本地回退' }
 const actions = { ask_user:'需补充', confirm_candidate:'待确认', check_request:'请核对' }
 const states = { absent:'未提供', unknown:'无法定位', hidden:'已隐藏', compound:'对象或数组' }
 const labels = { type:'类型', minimum:'最小值', maximum:'最大值', minLength:'最短长度',
   maxLength:'最长长度', minItems:'最少项数', maxItems:'最多项数', exclusiveMinimum:'大于', exclusiveMaximum:'小于' }
 
+function clearResult() {
+  card.value = null
+  advancedOpen.value = false
+  original.value = null
+  result.value = null
+  failure.value = ''
+}
 watch([() => props.preview, spec, model], () => {
   resultRevision.value++
-  original.value = null
   discard()
-  result.value = null
-  failure.value = ''
+  clearResult()
 }, {flush:'sync'})
 watch(() => props.active, discard, {flush:'sync'})
+watch(() => props.active, () => {
+  model.value = false
+  clearResult()
+}, {flush:'sync'})
 onBeforeUnmount(discard)
 
-async function suggest() {
-  if (pending.value) return
+function nextAction(action) {
+  if (action === 'add_request') emit('add-request')
+  if (action === 'advanced') {
+    advancedOpen.value = true
+    reveal(advanced)
+  }
+}
+
+async function suggest(localOnly = false) {
+  if (busy.value || !props.active) return
+  pending.value = true
+  if (localOnly) {
+    model.value = false
+    await nextTick()
+    if (!props.active) {
+      pending.value = false
+      return
+    }
+  }
   resultRevision.value++
   discard()
+  clearResult()
   const current = trial.revision
-  result.value = null
-  failure.value = ''
-  pending.value = true
   try {
     const { request, method, path, errors, sample } = props.preview
     const document = sample ? props.fixture.document :
       (request && spec.value.trim() ? parseJSON(spec.value, 'OpenAPI 定义') : undefined)
     // No headers, host, raw curl or original error values. Omitted fields stay unknown.
     const source = { method, path, query:request?.query, body:request?.body, detail:errors.detail, document }
-    const data = await api('repair', { ...source, use_model:model.value })
-    if (current === trial.revision) {
+    const data = await api('repair', { ...source, use_model:localOnly ? false : model.value })
+    if (current === trial.revision && props.active) {
       original.value = source
       edits.value = data.suggestions.map(editorFor)
       result.value = data
-      await reveal(summary)
+      if (localOnly) card.value = fromImport(data, {
+        hasRequest:!!request, hasDocument:!!document, redacted:!!props.preview.redacted,
+      })
+      else advancedOpen.value = true
+      await reveal(localOnly ? summary : advanced)
     }
   } catch (err) {
     if (current === trial.revision) failure.value = err.message
@@ -191,15 +227,18 @@ async function verify() {
         spellcheck="false" placeholder="粘贴脱敏后的 openapi.json"></textarea>
     </details>
     <p v-if="preview.request" class="note">将脱敏样本和选填的接口定义交给本机后端，不发送请求头，不访问目标网址。</p>
-    <div class="row controls">
-      <label class="option"><input type="checkbox" v-model="model" :disabled="pending"/>DeepSeek 辅助选择</label>
-      <button class="primary" type="button" :disabled="pending" @click="suggest">
+    <div class="row controls" v-if="!card || advancedOpen">
+      <label class="option"><input type="checkbox" v-model="model" :disabled="busy"/>DeepSeek 辅助选择</label>
+      <button class="primary" type="button" :disabled="busy" @click="suggest()">
         <Icon name="scan"/>{{ pending ? '整理建议中…' : '生成修复建议' }}
       </button>
     </div>
     <p class="note caution" v-if="model">将把错误类别、位置类别、约束摘要和可选操作发给 DeepSeek，可能计费。不会发送字段原值、候选值或整份接口定义。</p>
     <p v-if="failure" role="alert" class="error">{{failure}}</p>
-    <div class="repairResult" ref="summary" v-if="result">
+    <div v-if="card" ref="summary">
+      <LocalDiagnosisCard :report="card" @action="nextAction"/>
+    </div>
+    <div v-if="advancedOpen" class="repairResult" ref="advanced">
       <div class="row"><b>{{ modes[result.mode] }}</b><code v-if="result.endpoint">{{result.endpoint}}</code></div>
       <p v-if="result.warning" class="caution">{{result.warning}}</p>
       <article v-for="(item,index) in result.suggestions" :key="index">

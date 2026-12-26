@@ -1,7 +1,9 @@
 <script setup>
-import { ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import RepairPanel from './RepairPanel.vue'
+import LocalDiagnosisCard from './LocalDiagnosisCard.vue'
+import { fromImport } from './localDiagnosis.js'
 import { savedRun } from './workflow.js'
 import { pretty } from './api.js'
 import { parseCurl, parseErrors } from './curlImport.js'
@@ -14,8 +16,22 @@ const preview = ref(null)
 const sanitized = ref(null)
 const error = ref('')
 const sample = ref(false)
+const repair = ref(null)
+const card = ref(null)
+const checking = ref(false)
+const curlField = ref(null)
+const errorField = ref(null)
+let revision = 0
+
+function clearCard() {
+  revision++
+  checking.value = false
+  card.value = null
+}
+watch(() => props.active, clearCard, {flush:'sync'})
 
 function resetPreview() {
+  clearCard()
   preview.value = null
   error.value = ''
 }
@@ -61,6 +77,24 @@ function parse() {
     error.value = err.message
   }
 }
+
+async function diagnose() {
+  if (!props.active || checking.value || repair.value?.busy) return
+  if (!preview.value) parse()
+  if (!preview.value) return
+  if (!preview.value.errors) {
+    card.value = fromImport(null, {hasRequest:true,redacted:!!preview.value.redacted})
+    return
+  }
+  const turn = ++revision
+  checking.value = true
+  try {
+    await nextTick()
+    if (turn === revision && props.active) await repair.value?.diagnose()
+  } finally {
+    if (turn === revision) checking.value = false
+  }
+}
 </script>
 
 <template>
@@ -69,7 +103,7 @@ function parse() {
       <p class="kicker">CURL <span>/</span> BASH</p>
       <h1>请求导入</h1>
       <p>粘贴 curl 和 422 报错，确认修改后验证请求副本。只有报错也能查看建议。</p>
-      <p v-if="!preview && savedRun()" class="note">此标签页保留了工作流编号。重新导入同一份脱敏请求和定义，生成本地建议后即可查看进度。</p>
+      <p v-if="!preview && savedRun()" class="note">此标签页保留了工作流编号。重新导入同一份脱敏请求和定义，生成本地建议后可在高级排查中查看进度。</p>
     </div>
     <span class="local"><Icon name="shield"/>浏览器内解析 · 不执行命令</span>
   </div>
@@ -80,13 +114,13 @@ function parse() {
         <button type="button" v-if="fixture" class="subtle teal" @click="fillExample">填入订单示例</button>
       </div>
       <p class="note">从 Swagger 的 Curl 区域复制，请先删掉真实凭据和个人信息。</p>
-      <textarea id="curl-text" v-model="raw" rows="7" :required="!sanitized && !response.trim()" spellcheck="false" autocapitalize="off"
+      <textarea ref="curlField" id="curl-text" v-model="raw" rows="7" :required="!sanitized && !response.trim()" spellcheck="false" autocapitalize="off"
         :placeholder="sanitized ? '原命令已清空，仅保留脱敏请求。可修改 422 正文后再次预览，或粘贴新命令。' : 'curl -X GET &quot;https://example.org/items?page=1&quot;'"
         @input="sample = false; sanitized = null; resetPreview()"></textarea>
       <div class="row">
         <label for="curl-errors"><b>422 响应正文</b></label><small>选填 · Response body</small>
       </div>
-      <textarea id="curl-errors" v-model="response" rows="4" spellcheck="false" autocapitalize="off"
+      <textarea ref="errorField" id="curl-errors" v-model="response" rows="4" spellcheck="false" autocapitalize="off"
         placeholder='{"detail":[{"loc":["path","order_id"],"type":"int_parsing"}]}'
         @input="resetPreview"></textarea>
       <details>
@@ -97,7 +131,11 @@ function parse() {
       <p v-if="error" class="error" role="alert">{{error}}</p>
       <div class="actions">
         <button type="button" class="ghost" @click="clear">清空导入</button>
-        <button class="primary" :disabled="!sanitized && !raw.trim() && !response.trim()"><Icon name="scan"/>解析并预览</button>
+        <button class="ghost" :disabled="checking || (!sanitized && !raw.trim() && !response.trim())">解析并预览</button>
+        <button type="button" class="primary" @click="diagnose"
+          :disabled="checking || repair?.busy || (!sanitized && !raw.trim() && !response.trim())">
+          <Icon name="scan"/>{{ checking ? '本地排查中…' : '一键本地排查' }}
+        </button>
       </div>
     </form>
 
@@ -108,7 +146,7 @@ function parse() {
       </div>
       <div v-if="!preview" class="pending">
         <Icon name="file"/><h3>等待导入</h3>
-        <p>第一次使用？填入订单示例，再点击「解析并预览」。</p>
+        <p>第一次使用？填入订单示例，再点击「一键本地排查」。</p>
       </div>
       <template v-else>
         <div v-if="preview.request" class="terminal"><small>{{preview.origin}}</small>
@@ -120,7 +158,9 @@ function parse() {
             <code>{{item.loc.join('.')}}</code><code>{{item.type}}</code>
           </div>
         </div>
-        <RepairPanel v-if="preview.errors" :preview="preview" :fixture="fixture" :active="active"/>
+        <LocalDiagnosisCard v-if="card" :report="card" @action="errorField.focus()"/>
+        <RepairPanel v-if="preview.errors" ref="repair" :preview="preview" :fixture="fixture" :active="active"
+          @add-request="curlField.focus()"/>
         <div v-if="preview.request" class="parts">
           <section v-for="(title, key) in {query:'查询参数', headers:'请求头', body:'请求体'}" :key="key">
             <div class="row"><b>{{title}}</b><small>{{key}}</small></div>
@@ -150,6 +190,7 @@ function parse() {
 <style scoped>
 label{cursor:pointer}
 .importer .note,.detected{margin-top:10px}
+.importer .actions{flex-wrap:wrap;gap:8px}
 @media(min-width:900px) and (min-height:720px){.importer{position:sticky;top:16px}}
 .importer textarea{margin:10px 0 16px}
 .importPreview .terminal{white-space:normal;margin:14px 0}

@@ -1,10 +1,15 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import { api, casesApi, contract, pretty } from './api.js'
 import PreviousFixes from './PreviousFixes.vue'
+import LocalDiagnosisCard from './LocalDiagnosisCard.vue'
+import { fromPaste } from './localDiagnosis.js'
 
 const props = defineProps({ form: Object, active: Boolean })
+const emit = defineEmits(['reimport'])
+const card = ref(null)
+const detailsOpen = ref(false)
 const sample = pretty({ detail:[{ loc:['body','error'],type:'missing',msg:'Field required' }] })
 const routes = { rules:'错误码规则', mixed:'规则与文档', hybrid:'关键词与向量', clarify:'补充信息' }
 const online = ref(false)
@@ -43,29 +48,49 @@ async function save() {
 }
 let revision = 0
 const showHistory = ref(false)
-watch(() => props.active, () => { showHistory.value = false })
-watch([() => props.form.question, () => props.form.attach, () => props.form.spec,
-       () => props.form.path, () => props.form.method, online, budget], () => {
+function clearResult() {
   revision++
   showHistory.value = false
+  card.value = null
+  detailsOpen.value = false
   clearSaved()
   result.value = null
   failure.value = ''
-})
+}
+watch(() => props.active, () => {
+  online.value = false
+  clearResult()
+}, {flush:'sync'})
+watch([() => props.form.question, () => props.form.attach, () => props.form.spec,
+       () => props.form.path, () => props.form.method, online, budget], clearResult)
 watch(() => props.form.question, () => { online.value = false })
-async function submit() {
-  const rev = revision
-  showHistory.value = false
-  clearSaved()
-  failure.value = ''
-  result.value = null
+function nextAction(action) {
+  if (action === 'details') detailsOpen.value = true
+  if (action === 'reimport') emit('reimport')
+}
+async function submit(localOnly = false) {
+  if (busy.value || !props.active || !props.form.question.trim()) return
   busy.value = true
+  clearResult()
+  if (localOnly) {
+    online.value = false
+    props.form.attach = false
+    await nextTick()
+    if (!props.active) {
+      busy.value = false
+      return
+    }
+  }
+  const rev = revision
   try {
     const data = await api('rag', {
-      question: props.form.question.trim(), use_error_hints: true, local_only: !online.value,
-      budget: budget.value, contract: props.form.attach ? contract(props.form) : null,
+      question: props.form.question.trim(), use_error_hints: true, local_only: localOnly || !online.value,
+      budget: budget.value, contract: !localOnly && props.form.attach ? contract(props.form) : null,
     })
-    if (rev === revision) result.value = data
+    if (rev !== revision || !props.active) return
+    result.value = data
+    if (localOnly) card.value = fromPaste(data)
+    else detailsOpen.value = true
   } catch (err) { if (rev === revision) failure.value = err.message }
   finally { busy.value = false }
 }
@@ -76,7 +101,7 @@ async function submit() {
     <h1>排障问答</h1><p>粘贴脱敏后的 422 响应，或直接提问。默认只在本机检索依据。</p>
   </div></div>
   <div class="split">
-    <form class="panel" @submit.prevent="submit">
+    <form class="panel" @submit.prevent="submit()">
       <div class="row"><h2><Icon name="code"/>问题或报错</h2><small>{{ form.question.length }} 字符</small></div>
       <div class="chips">
         <button type="button" @click="form.question=sample" :disabled="busy">缺少必填字段</button>
@@ -94,7 +119,11 @@ async function submit() {
       <label class="option"><input type="checkbox" v-model="online" :disabled="busy"/>用 DeepSeek 生成回答</label>
       <p v-if="online" class="error">将把问题、检索资料及勾选的接口约束发给 DeepSeek，可能产生费用。请先脱敏。</p>
       <div class="actions"><button type="button" class="ghost" :disabled="busy" @click="form.question=''">清空</button>
-        <button class="primary" :disabled="!form.question.trim() || busy"><Icon name="scan"/>{{ busy?'处理中…':online?'发送给 DeepSeek':'本地分析' }}</button></div>
+        <button class="ghost" :disabled="!form.question.trim() || busy">{{ online?'发送给 DeepSeek':'本地分析' }}</button>
+        <button type="button" class="primary" :disabled="!form.question.trim() || busy" @click="submit(true)">
+          <Icon name="scan"/>一键本地排查
+        </button>
+      </div>
     </form>
     <section class="panel" aria-live="polite">
       <div class="row"><h2><Icon name="docs"/>排查结果</h2>
@@ -102,7 +131,8 @@ async function submit() {
       </div>
       <div v-if="busy" class="pending"><Icon name="pulse"/><h3>正在查找依据…</h3><p>首次载入本地向量模型可能需要一点时间。</p></div>
       <p v-else-if="failure" role="alert" class="error">{{ failure }}</p>
-      <template v-else-if="result">
+      <LocalDiagnosisCard v-else-if="card" :report="card" @action="nextAction"/>
+      <template v-if="result && detailsOpen">
         <p class="answer">{{ result.answer }}</p>
         <p v-if="result.incomplete_diagnostics" class="note">部分报错未能识别。为避免误匹配，已跳过记录保存和历史推荐。</p>
         <template v-else-if="active && fields.length">
@@ -140,7 +170,11 @@ async function submit() {
           <div v-else class="actions"><button type="button" class="ghost" @click="confirming=true">保存排障记录</button></div>
         </div>
       </template>
-      <div v-else class="pending"><Icon name="scan"/><h3>等待分析</h3><p>选择示例或输入问题，查看出错字段和对应文档。</p></div>
+      <div v-else-if="!card && !busy && !failure" class="pending"><Icon name="scan"/><h3>等待分析</h3><p>选择示例或输入问题，查看出错字段和对应文档。</p></div>
     </section>
   </div>
 </template>
+
+<style scoped>
+form .actions{flex-wrap:wrap;gap:8px}
+</style>

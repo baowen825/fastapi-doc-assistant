@@ -16,6 +16,7 @@ const pages = {
 }
 const caseId = ref('')
 const inspection = ref(0)
+const importRevision = ref(0)
 const tab = ref('demo')
 const fixture = ref(null)
 const loadError = ref('')
@@ -60,6 +61,12 @@ function inspect(row) {
   location.hash = 'ask'
 }
 
+function reimport() {
+  // Never merge a partial plugin event with a previous import.
+  importRevision.value++
+  location.hash = 'import'
+}
+
 async function loadDemo() {
   loadError.value = ''
   try { fixture.value = await api('demo') }
@@ -90,12 +97,12 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
       <p v-else class="note" role="status">正在本地复现订单请求…</p>
     </section>
     <section v-show="tab === 'import'">
-      <CurlImport :fixture="fixture" :active="tab === 'import'" @check="checkImport" @inspect="inspect"/>
+      <CurlImport :key="importRevision" :fixture="fixture" :active="tab === 'import'" @check="checkImport" @inspect="inspect"/>
     </section>
-    <section v-show="tab === 'ask'"><Diagnosis :key="inspection" :form="form" :active="tab === 'ask'"/></section>
+    <section v-show="tab === 'ask'"><Diagnosis :key="inspection" :form="form" :active="tab === 'ask'" @reimport="reimport"/></section>
     <section v-show="tab === 'schema'"><ContractPanel :form="form" :fixture="fixture" @sample="setSample"/></section>
-    <PluginInbox v-if="tab === 'plugin'" @inspect="inspect"/>
-    <p class="note" v-if="tab === 'plugin'">插件记录可能已过滤或截断。如需本地预演，请到<a href="#import">请求导入</a>重新提供完整脱敏请求、422 和接口定义。</p>
+    <PluginInbox v-if="tab === 'plugin'" @inspect="inspect" @reimport="reimport"/>
+    <p class="note" v-if="tab === 'plugin'">插件记录可能已过滤或截断。如需本地预演，请到<a href="#import" @click.prevent="reimport">空白请求导入页</a>重新提供完整脱敏请求、422 和接口定义。</p>
     <CaseHistory v-if="tab === 'history'" :key="caseId" :case-id="caseId" @inspect="inspect"/>
   </main>
 </template>
