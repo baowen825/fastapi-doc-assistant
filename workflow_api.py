@@ -61,7 +61,7 @@ class WorkflowRoute(APIRoute):
                 authorize(request)
                 response = await handler(request)
             except HTTPException as exc:
-                exc.headers = {"Cache-Control": "no-store"}
+                exc.headers = {**(exc.headers or {}), "Cache-Control": "no-store"}
                 raise
             except Exception:
                 raise HTTPException(503, "本机工作流暂不可用。", headers={"Cache-Control":"no-store"}) from None
@@ -73,15 +73,25 @@ class WorkflowRoute(APIRoute):
 def authorize(request):
     headers = request.headers
     host = headers.get("host", "").lower()
-    trusted = os.getenv("WORKFLOW_ORIGIN", "").rstrip("/")
+    trusted = os.getenv("WORKFLOW_ORIGIN", "")
     origin = headers.get("origin")
+    if origin is not None:
+        origin = origin.rstrip("/").lower()
     if not trusted:
         if os.getenv("WORKFLOW_CONTAINER") == "1":
+            reject(403)
+        if not request.client or request.client.host not in ("127.0.0.1", "::1"):
             reject(403)
         if not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:[0-9]{1,5})?", host):
             reject(403)
         trusted = f"{request.url.scheme}://{host}"
-    if (urlsplit(trusted).scheme not in ("http", "https") or host != urlsplit(trusted).netloc.lower() or
+    trusted = trusted.rstrip("/").lower()
+    try:
+        parsed = urlsplit(trusted)
+    except ValueError:
+        reject(403)
+    if (parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.netloc != host or
+            parsed.path or parsed.query or parsed.fragment or
             (origin != trusted and (origin is not None or request.method != "GET")) or
             headers.get("sec-fetch-site", "same-origin") != "same-origin" or
             headers.get("x-assistant-ui") != "1"):

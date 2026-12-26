@@ -12,6 +12,7 @@ import time
 from unittest.mock import patch
 from uuid import uuid4
 
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 import pytest
 import httpx2
@@ -434,6 +435,29 @@ def test_same_origin_cookie_and_strict_json(client):
     client.cookies.clear()
     assert client.get(url(row)).status_code == 404
     assert client.post(url(row, "/resume"), json=resume(row)).status_code == 404
+
+
+def test_non_loopback_requires_explicit_origin(monkeypatch):
+    with TestClient(app, base_url=ORIGIN, client=("172.17.0.2", 1234), headers=HEADERS) as c:
+        assert c.post(BASE, json={}).status_code == 403
+        monkeypatch.setenv("WORKFLOW_ORIGIN", ORIGIN.upper() + "/")
+        row = wait(c, start(c))
+        assert c.get(url(row), headers={"Origin": ORIGIN.upper()}).status_code == 200
+
+
+@pytest.mark.parametrize("suffix", ["/path", "?q=1", "#fragment"])
+def test_explicit_origin_must_be_an_origin_only(client, monkeypatch, suffix):
+    invalid = ORIGIN + suffix
+    monkeypatch.setenv("WORKFLOW_ORIGIN", invalid)
+    assert client.post(BASE, json={}, headers={"Origin": invalid}).status_code == 403
+
+
+def test_workflow_errors_preserve_existing_headers(client):
+    error = HTTPException(429, headers={"Retry-After": "5", "Cache-Control": "public"})
+    with patch("workflow_api.authorize", side_effect=error):
+        response = client.post(BASE, json={})
+    assert response.status_code == 429 and response.headers["Cache-Control"] == "no-store"
+    assert response.headers["Retry-After"] == "5"
 
 
 def test_docker_requires_explicit_origin_and_writable_volume(monkeypatch):
