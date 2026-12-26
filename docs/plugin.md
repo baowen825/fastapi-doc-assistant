@@ -130,10 +130,33 @@ setup(
 
 开发测试可向 `repair_preview.preview_repairs` 注入 `selector(payload, *, timeout)`，仅允许按序号选操作。HTTP 入口始终走本机规则。
 
+<a id="v255"></a>
+
+## V2.5.5 可恢复工作流
+
+仅在普通「请求导入」页启用。用完整脱敏请求、422 和匹配的 OpenAPI 生成本地建议。可以填写草稿，然后点「启动工作流」。关闭取证时由本机规则选择候选，LangGraph 负责记录进度、暂停、恢复、取消与防重。可选取证沿用 V2.5.3 的单次授权和费用上限，不开放线上预演 selector。插件采集可能有截断，不能直接启动工作流。
+
+1. 准备中可以取消。等待确认时不占执行线程。只勾选部分建议也可生成副本，整组预演结论随之失效。工作流完成仅代表已生成副本，副本仍可能静态检查失败或在内置订单复测时返回 422，真实业务始终未验证。
+2. 页面只在 sessionStorage 留任务编号，另用同源 HttpOnly 会话识别所有者。刷新或服务重启后，在同一标签页、地址和端口重新导入原样、定义、错误和草稿，生成本地建议并点「核对并重新绑定」。JSON 键序和空白不影响匹配，省略、空对象和 null 有区别。改值要重新启动。换端口、丢失会话或清理浏览器数据后可能无法恢复。
+3. 仅待确认的任务可以跨重启继续。执行中断按失败处理，不自动重复取证、预演或生成副本。同键重放只取进度或回执，副本只在首次确认成功的响应下发。响应丢失或刷新后无法再次下载。取消不能撤回已发出的模型请求或费用。
+4. 本机库默认在用户私有数据目录的 `FastAPI-Doc-Assistant/workflows`，可用 `WORKFLOW_DIR` 指定独立目录。一个库仅供一个服务进程使用。控制表和检查点共用 `workflows.sqlite3`，与 cases.db 分开。仅存摘要、内部编号、选择及检查状态，原样和草稿只在调用期间使用。30 分钟绝对有效期，终态清除检查点，脱敏防重回执保留至多 24 小时和最近 500 条，每分钟重试清理。
+
+工作流 API 前缀为 `/ask/repair/workflows`。浏览器使用同源凭据、`X-Assistant-UI: 1` 和严格 JSON。
+
+| 方法与相对路径 | 作用 |
+| --- | --- |
+| POST `/` | 2 MiB。传 input（预演请求）、idempotency_key 和可选 confirm_evidence_cloud。 |
+| GET `/{run_id}` | 只读六态进度、版本和脱敏摘要。 |
+| POST `/{run_id}/rebind` | 2 MiB。传 input、expected_version、expected_revision。仅核验，不调用模型或复测。 |
+| POST `/{run_id}/resume` | 2 MiB。在重绑参数上增加 idempotency_key 和非空 approvals。每项只含唯一 error_index 与布尔值 confirmed=true。 |
+| POST `/{run_id}/cancel` | 1 KiB。传 expected_version、idempotency_key。确认已经占用执行权时不能再取消。 |
+
+版本或输入冲突返回 409，仅刷新状态。过期动作返回 410，已清理或会话不符返回 404。4 个并发执行名额用尽返回 429。依赖或库不可用返回 503，其他入口仍可用。等待超时会丢弃迟到结果，底层线程可能继续收尾。
+
 ## 开发验证
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q test_plugin_sdk.py test_plugin_inbox.py test_plugin_start.py test_tool_calling.py test_multi_tools.py test_tools_offline.py test_repair_preview.py test_preview_selector.py
+.\.venv\Scripts\python.exe -m pytest -q test_plugin_sdk.py test_plugin_inbox.py test_plugin_start.py test_tool_calling.py test_multi_tools.py test_tools_offline.py test_repair_preview.py test_preview_selector.py test_workflows.py
 npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 ```

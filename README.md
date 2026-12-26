@@ -16,6 +16,8 @@
 
 **V2.5.4 本地预演**　在「请求导入」用本地规则生成建议，填写需要修改的草稿，点「预演当前草稿与候选」。有新的校验错误且有不同的安全候选时，最多再试一次。可先点「查看模拟回放」了解两轮差异。预演不调用模型，必须逐项勾选并点击「生成副本并验证」才会生成副本。[预演条件与停止规则](docs/plugin.md#v254)
 
+**V2.5.5 可恢复工作流**　在「请求导入」填入订单示例、解析并生成本地建议。点「启动工作流」，等到「等待逐项确认」后可取消或勾选要修改的项目。刷新后在同一标签页、地址和端口重新导入等义输入并重新绑定。工作流默认不调用模型，提供暂停、恢复、取消和防重复确认。可选的单次云端授权只用于只读取证。预演选择器仍仅供离线测试。[恢复条件与隐私边界](docs/plugin.md#v255)
+
 **新克隆的项目**请先按下文手动运行步骤安装 Python 基础依赖，然后在项目目录构建前端。
 
 ```powershell
@@ -103,7 +105,7 @@ npm.cmd --prefix frontend run build
 
 ## 技术栈
 
-Vue 3、Vite、Python 3.13、FastAPI、Pydantic、SQLite、Chroma、Sentence Transformers（multilingual-e5-small）、OpenAI 兼容 SDK（调用 DeepSeek）、pytest 和 Docker Compose。
+Vue 3、Vite、Python 3.13、FastAPI、Pydantic、LangGraph、SQLite、Chroma、Sentence Transformers（multilingual-e5-small）、OpenAI 兼容 SDK（调用 DeepSeek）、pytest 和 Docker Compose。
 
 ## 使用 Docker 启动网页版
 
@@ -135,6 +137,8 @@ Get-Content -Raw -Encoding UTF8 .\check_deployment.py | docker compose exec -T a
 **再次启动时**，已有镜像和数据卷只需运行 `docker compose up -d --wait app`。可以访问 [健康检查](http://127.0.0.1:8000/health) 确认是否返回 `{"status":"ok"}`。如本机开发用的 Uvicorn 占用了 8000 端口，可以先到对应的终端按 `Ctrl+C` 停止它。
 
 运行 `docker compose down` 停止容器。文档索引、模型缓存和 SQLite 记录保存在 Docker 的 `app-data` 数据卷中，重新启动可继续使用。Compose 当前把端口绑定在 `127.0.0.1`，用于本机演示。
+
+容器默认关闭工作流访问。仅在本机可信环境下按实际浏览器地址设置 `$env:WORKFLOW_ORIGIN='http://127.0.0.1:8000'` 后执行 `docker compose up -d --wait app`。工作流独用 `/app/data/workflows/workflows.sqlite3`，目录须允许 UID 10001 写入。每个库只启动一个服务进程。
 
 ## 手动运行后端（Windows / PowerShell）
 

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import Icon from './Icon.vue'
 import RepairPanel from './RepairPanel.vue'
+import { savedRun } from './workflow.js'
 import { pretty } from './api.js'
 import { parseCurl, parseErrors } from './curlImport.js'
 
@@ -68,6 +69,7 @@ function parse() {
       <p class="kicker">CURL <span>/</span> BASH</p>
       <h1>请求导入</h1>
       <p>粘贴 curl 和 422 报错，确认修改后验证请求副本。只有报错也能查看建议。</p>
+      <p v-if="!preview && savedRun()" class="note">此标签页保留了工作流编号。重新导入同一份脱敏请求和定义，生成本地建议后即可查看进度。</p>
     </div>
     <span class="local"><Icon name="shield"/>浏览器内解析 · 不执行命令</span>
   </div>

@@ -6,8 +6,9 @@ import FieldLookup from './FieldLookup.vue'
 import ToolsPanel from './ToolsPanel.vue'
 import RepairCopy from './RepairCopy.vue'
 import PreviewPanel from './PreviewPanel.vue'
+import WorkflowPanel from './WorkflowPanel.vue'
 import example from './previewReplay.json'
-import { clearPreview, previewState, runPreview, togglePreviewReplay } from './repairPreview.js'
+import { clearPreview, previewPayload, previewState, runPreview, togglePreviewReplay } from './repairPreview.js'
 
 const props = defineProps({ preview: Object, fixture: Object, active: Boolean })
 const toolsBusy = ref(false)
@@ -125,6 +126,10 @@ function rehearse() {
   return runPreview(trial, api, original.value, edits.value, props.preview.sample, parseValue)
 }
 
+function workflowInput() {
+  return previewPayload(original.value, edits.value, props.preview.sample, parseValue)
+}
+
 function showExample() {
   clearApprovals()
   togglePreviewReplay(trial, example)
@@ -237,6 +242,9 @@ async function verify() {
       <PreviewPanel v-if="active && result.mode === 'local'" :suggestions="result.suggestions"
         :state="trial" :disabled="pending || copyPending || toolsBusy"
         @run="rehearse" @replay="showExample" @adopt="adopt"/>
+      <WorkflowPanel v-if="active && preview.request && result.mode === 'local'" :key="'workflow-'+resultRevision"
+        :preview="preview" :suggestions="result.suggestions" :get-input="workflowInput"
+        :revision="trial.revision" :disabled="pending || copyPending || trial.pending || toolsBusy"/>
       <ToolsPanel v-if="active && result.mode === 'local'" :key="resultRevision" :items="result.suggestions"
         :run="selectTools" :original="original" :disabled="pending || copyPending" @busy="toolsBusy = $event"/>
       <FieldLookup v-if="result.mode === 'local'" :items="result.suggestions"

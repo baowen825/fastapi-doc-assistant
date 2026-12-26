@@ -1,0 +1,10 @@
+{
+  "v": "2.5.5",
+  "mock": true,
+  "events": [
+    {"state": "running", "version": 1},
+    {"state": "awaiting_confirmation", "version": 2},
+    {"state": "running", "version": 3},
+    {"state": "completed", "version": 4}
+  ]
+}
