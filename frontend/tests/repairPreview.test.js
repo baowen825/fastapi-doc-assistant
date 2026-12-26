@@ -58,6 +58,13 @@ test('a successful preview only submits to preview and cannot generate a copy', 
   assert.doesNotMatch(read('PluginInbox.vue'), /repair\/preview|PreviewPanel/)
 })
 
+test('invalidating a preview keeps the tools panel mounted on the same suggestion revision', () => {
+  const parent = read('RepairPanel.vue')
+  const key = parent.match(/<ToolsPanel\b[^>]*:key="([^"]+)"/)?.[1]
+  const invalidate = parent.match(/function invalidate\(\) \{([^}]*)\}/)?.[1]
+  assert.deepEqual([key, invalidate?.includes('resultRevision')], ['resultRevision', false])
+})
+
 test('revision invalidation drops stale successes and failures, without clearing new pending state', async () => {
   for (const error of [false,true]) {
     const state = previewState()

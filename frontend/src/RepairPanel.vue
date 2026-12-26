@@ -15,6 +15,7 @@ const trial = reactive(previewState())
 const model = ref(false)
 const spec = ref('')
 const result = ref(null)
+const resultRevision = ref(0)
 const original = ref(null)
 const edits = ref([])
 const copy = ref(null)
@@ -36,6 +37,7 @@ const labels = { type:'类型', minimum:'最小值', maximum:'最大值', minLen
   maxLength:'最长长度', minItems:'最少项数', maxItems:'最多项数', exclusiveMinimum:'大于', exclusiveMaximum:'小于' }
 
 watch([() => props.preview, spec, model], () => {
+  resultRevision.value++
   original.value = null
   discard()
   result.value = null
@@ -46,6 +48,7 @@ onBeforeUnmount(discard)
 
 async function suggest() {
   if (pending.value) return
+  resultRevision.value++
   discard()
   const current = trial.revision
   result.value = null
@@ -117,7 +120,7 @@ function changed(entry) {
 }
 
 function rehearse() {
-  if (!props.active || !original.value || trial.pending || copyPending.value) return
+  if (!props.active || !original.value || trial.pending || copyPending.value || toolsBusy.value) return
   clearApprovals()
   return runPreview(trial, api, original.value, edits.value, props.preview.sample, parseValue)
 }
@@ -234,7 +237,7 @@ async function verify() {
       <PreviewPanel v-if="active && result.mode === 'local'" :suggestions="result.suggestions"
         :state="trial" :disabled="pending || copyPending || toolsBusy"
         @run="rehearse" @replay="showExample" @adopt="adopt"/>
-      <ToolsPanel v-if="active && result.mode === 'local'" :key="trial.revision" :items="result.suggestions"
+      <ToolsPanel v-if="active && result.mode === 'local'" :key="resultRevision" :items="result.suggestions"
         :run="selectTools" :original="original" :disabled="pending || copyPending" @busy="toolsBusy = $event"/>
       <FieldLookup v-if="result.mode === 'local'" :items="result.suggestions"
         :run="lookup" :disabled="pending || copyPending || toolsBusy"/>
