@@ -1,0 +1,1118 @@
+{
+  "baseline": "ecf4f9e",
+  "sha256": {
+    "cases": "cd66ce8aafa018a14fd587a958a1a7103783f3370e01afb2e37181b21b4a263c",
+    "rubric": "8ebb183e1c6cdae2039b76613ce6d723c91c19ecc3d8fab32ce6da107692bfc5"
+  },
+  "mode": "offline",
+  "live_requests": 0,
+  "overlap": {
+    "05": "与旧数组题共享数字转文本结构",
+    "10": "与旧多位置题部分错误码三元组相似",
+    "11": "与 V2.5.4 mixed() 同构，草稿改到路径"
+  },
+  "legacy": {
+    "count": 30,
+    "index": {
+      "chunks": false,
+      "chroma": false
+    },
+    "hot": {
+      "status": "skipped",
+      "reason": "missing_index"
+    },
+    "degraded": 7,
+    "top3": 25,
+    "covered": 26,
+    "clarify": 4,
+    "misses": []
+  },
+  "cases": [
+    {
+      "id": "01",
+      "bare": {
+        "items": 2,
+        "limits": 0,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "default": {
+        "items": 2,
+        "limits": 2,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "exact_location_pairs": 2,
+      "explicit": {
+        "items": 2,
+        "limits": 2,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "plugin_allowed": [
+        "C2"
+      ],
+      "tools": {
+        "allowed": [
+          "C1",
+          "C2",
+          "S1"
+        ],
+        "F": "C1",
+        "A": [
+          "S1",
+          "C2"
+        ],
+        "route": "explain",
+        "A_status": [
+          "degraded",
+          "ok"
+        ],
+        "F_facts": [
+          "none@1",
+          "type:string"
+        ],
+        "A_facts": [
+          "exclusiveMinimum:0",
+          "missing",
+          "none@2",
+          "type:integer"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 2,
+        "F_required": 0,
+        "A_required": 2,
+        "required": 2
+      },
+      "pipeline": {
+        "stop": "needs_input",
+        "rounds": [],
+        "baseline": {
+          "static": "invalid",
+          "demo": "not_run",
+          "issues": 2
+        },
+        "fixture_errors": 2
+      },
+      "variants": {},
+      "paste_http": 200,
+      "elapsed_ms": 795.5
+    },
+    {
+      "id": "02",
+      "bare": {
+        "items": 1,
+        "limits": 0,
+        "sources": [
+          "none"
+        ]
+      },
+      "default": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "exact_location_pairs": 1,
+      "explicit": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "plugin_allowed": [
+        "C1"
+      ],
+      "tools": {
+        "allowed": [],
+        "F": null,
+        "A": [],
+        "route": "clarify",
+        "A_status": [],
+        "F_facts": [],
+        "A_facts": [],
+        "mock_requests": [
+          0,
+          0
+        ],
+        "D_rows": 1,
+        "F_required": 0,
+        "A_required": 0,
+        "required": 0
+      },
+      "pipeline": {
+        "stop": "partial",
+        "rounds": [],
+        "baseline": {
+          "static": "invalid",
+          "demo": "not_run",
+          "issues": 1
+        },
+        "fixture_errors": 1
+      },
+      "variants": {
+        "format_only": "check_request",
+        "no_contract": "no_contract",
+        "standalone_mapping": "unsupported_rule"
+      },
+      "paste_http": 503,
+      "elapsed_ms": 76.2
+    },
+    {
+      "id": "03",
+      "bare": {
+        "items": 4,
+        "limits": 0,
+        "sources": [
+          "none",
+          "none",
+          "none",
+          "none"
+        ]
+      },
+      "default": {
+        "items": 3,
+        "limits": 1,
+        "sources": [
+          "none",
+          "none",
+          "none"
+        ]
+      },
+      "exact_location_pairs": 4,
+      "explicit": {
+        "items": 3,
+        "limits": 1,
+        "sources": [
+          "none",
+          "none",
+          "none"
+        ]
+      },
+      "plugin_allowed": [
+        "C3"
+      ],
+      "tools": {
+        "allowed": [
+          "C4"
+        ],
+        "F": "C4",
+        "A": [
+          "C4"
+        ],
+        "route": "explain",
+        "A_status": [
+          "ok"
+        ],
+        "F_facts": [
+          "exclusiveMaximum:80",
+          "none@4",
+          "type:integer"
+        ],
+        "A_facts": [
+          "exclusiveMaximum:80",
+          "none@4",
+          "type:integer"
+        ],
+        "mock_requests": [
+          2,
+          2
+        ],
+        "D_rows": 2,
+        "F_required": 1,
+        "A_required": 1,
+        "required": 1
+      },
+      "pipeline": {
+        "stop": "hidden",
+        "rounds": [],
+        "baseline": null
+      },
+      "variants": {},
+      "paste_http": 200,
+      "elapsed_ms": 116.3
+    },
+    {
+      "id": "04",
+      "bare": {
+        "items": 1,
+        "limits": 0,
+        "sources": [
+          "none"
+        ]
+      },
+      "default": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "exact_location_pairs": 1,
+      "explicit": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "plugin_allowed": [
+        "C1",
+        "S1"
+      ],
+      "tools": {
+        "allowed": [
+          "C1",
+          "S1"
+        ],
+        "F": "C1",
+        "A": [
+          "C1",
+          "S1"
+        ],
+        "route": "explain",
+        "A_status": [
+          "ok",
+          "ok"
+        ],
+        "F_facts": [
+          "minimum:1",
+          "none@1",
+          "type:integer"
+        ],
+        "A_facts": [
+          "greater_than_equal",
+          "minimum:1",
+          "none@1",
+          "type:integer"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 1,
+        "F_required": 1,
+        "A_required": 2,
+        "required": 2
+      },
+      "pipeline": {
+        "stop": "needs_input",
+        "rounds": [],
+        "baseline": {
+          "static": "invalid",
+          "demo": "not_run",
+          "issues": 1
+        },
+        "fixture_errors": 1
+      },
+      "variants": {
+        "verified_matches": 1,
+        "same_wire_bytes": true,
+        "allow_history": 422,
+        "fallback": {
+          "batch": "protocol",
+          "out_of_range": "protocol",
+          "repeat": "protocol",
+          "timeout": "timeout",
+          "fixed_batch": "fallback"
+        }
+      },
+      "paste_http": 200,
+      "elapsed_ms": 420.3
+    },
+    {
+      "id": "05",
+      "bare": {
+        "items": 2,
+        "limits": 0,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "default": {
+        "items": 2,
+        "limits": 2,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "exact_location_pairs": 2,
+      "explicit": {
+        "items": 2,
+        "limits": 2,
+        "sources": [
+          "converted",
+          "converted"
+        ]
+      },
+      "plugin_allowed": [
+        "C1",
+        "C2",
+        "S1",
+        "S2"
+      ],
+      "tools": {
+        "allowed": [
+          "C1",
+          "C2",
+          "S1",
+          "S2"
+        ],
+        "F": "C1",
+        "A": [
+          "C1",
+          "C2"
+        ],
+        "route": "explain",
+        "A_status": [
+          "ok",
+          "ok"
+        ],
+        "F_facts": [
+          "converted@1",
+          "minLength:2",
+          "type:string"
+        ],
+        "A_facts": [
+          "converted@1",
+          "converted@2",
+          "minLength:2",
+          "type:string"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 2,
+        "F_required": 1,
+        "A_required": 2,
+        "required": 2
+      },
+      "pipeline": {
+        "stop": "passed",
+        "rounds": [
+          {
+            "n": 1,
+            "check": {
+              "static": "passed",
+              "demo": "not_run",
+              "issues": 0
+            },
+            "steps": [
+              {
+                "error_index": 1,
+                "op": "stringify_number",
+                "new_codes": []
+              },
+              {
+                "error_index": 2,
+                "op": "stringify_number",
+                "new_codes": []
+              }
+            ]
+          }
+        ],
+        "baseline": {
+          "static": "invalid",
+          "demo": "not_run",
+          "issues": 2
+        },
+        "workflow": {
+          "paused": true,
+          "restart_rebind": true,
+          "changed": 409,
+          "cancel_resume": 409,
+          "concurrent_same": 202,
+          "other_key": 409,
+          "copies": 1,
+          "resent": false,
+          "subset": {
+            "static": "invalid",
+            "fixture": 422
+          },
+          "full": {
+            "static": "passed",
+            "fixture": 200
+          }
+        },
+        "fixture_errors": 2
+      },
+      "variants": {
+        "duplicate": "check_request",
+        "history_multiset": true
+      },
+      "paste_http": 200,
+      "elapsed_ms": 4114.4
+    },
+    {
+      "id": "06",
+      "bare": {
+        "items": 1,
+        "limits": 0,
+        "sources": [
+          "none"
+        ]
+      },
+      "default": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "exact_location_pairs": 1,
+      "explicit": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "plugin_allowed": [],
+      "tools": {
+        "allowed": [
+          "C1",
+          "S1"
+        ],
+        "F": "C1",
+        "A": [
+          "S1",
+          "C1"
+        ],
+        "route": "explain",
+        "A_status": [
+          "degraded",
+          "ok"
+        ],
+        "F_facts": [
+          "minimum:3",
+          "none@1",
+          "type:integer"
+        ],
+        "A_facts": [
+          "minimum:3",
+          "missing",
+          "none@1",
+          "type:integer"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 1,
+        "F_required": 1,
+        "A_required": 2,
+        "required": 2
+      },
+      "pipeline": {
+        "stop": "needs_input",
+        "rounds": [],
+        "baseline": {
+          "static": "invalid",
+          "demo": "not_run",
+          "issues": 1
+        },
+        "fixture_errors": 1
+      },
+      "variants": {
+        "no_contract": [
+          "S1"
+        ],
+        "double_missing": "degraded",
+        "no_chroma": "degraded",
+        "double_facts": [
+          "missing"
+        ]
+      },
+      "paste_http": 200,
+      "elapsed_ms": 204.1
+    },
+    {
+      "id": "07",
+      "bare": {
+        "items": 1,
+        "limits": 0,
+        "sources": [
+          "none"
+        ]
+      },
+      "default": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "exact_location_pairs": 1,
+      "explicit": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "plugin_allowed": [
+        "C1",
+        "S1"
+      ],
+      "tools": {
+        "allowed": [
+          "C1",
+          "S1"
+        ],
+        "F": "C1",
+        "A": [
+          "C1",
+          "S1"
+        ],
+        "route": "explain",
+        "A_status": [
+          "ok",
+          "ok"
+        ],
+        "F_facts": [
+          "maximum:90",
+          "minimum:50",
+          "none@1",
+          "type:integer"
+        ],
+        "A_facts": [
+          "int_parsing",
+          "maximum:90",
+          "minimum:50",
+          "none@1",
+          "type:integer"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 1,
+        "F_required": 3,
+        "A_required": 3,
+        "required": 3
+      },
+      "pipeline": {
+        "stop": "needs_input",
+        "rounds": [],
+        "baseline": {
+          "static": "invalid",
+          "demo": "not_run",
+          "issues": 1
+        },
+        "fixture_errors": 1
+      },
+      "variants": {
+        "sources": [
+          "none",
+          "none",
+          "same_name_query",
+          "none"
+        ],
+        "distinct_422": 1,
+        "confirmed_fixture": 200
+      },
+      "paste_http": 200,
+      "elapsed_ms": 314.2
+    },
+    {
+      "id": "08",
+      "bare": {
+        "items": 3,
+        "limits": 0,
+        "sources": [
+          "none",
+          "none",
+          "none"
+        ]
+      },
+      "default": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "exact_location_pairs": 3,
+      "explicit": {
+        "items": 1,
+        "limits": 1,
+        "sources": [
+          "none"
+        ]
+      },
+      "plugin_allowed": [
+        "C1",
+        "S1"
+      ],
+      "tools": {
+        "allowed": [
+          "C1",
+          "S1"
+        ],
+        "F": "C1",
+        "A": [
+          "C1",
+          "S1"
+        ],
+        "route": "explain",
+        "A_status": [
+          "ok",
+          "ok"
+        ],
+        "F_facts": [
+          "minLength:8",
+          "none@1",
+          "type:string"
+        ],
+        "A_facts": [
+          "minLength:8",
+          "none@1",
+          "string_too_short",
+          "type:string"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 1,
+        "F_required": 1,
+        "A_required": 2,
+        "required": 2
+      },
+      "pipeline": {
+        "stop": "hidden",
+        "rounds": [],
+        "baseline": null,
+        "fixture_errors": 3
+      },
+      "variants": {
+        "injection_fields_filtered": true
+      },
+      "paste_http": 200,
+      "elapsed_ms": 201.5
+    },
+    {
+      "id": "09",
+      "bare": {
+        "items": 2,
+        "limits": 0,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "default": {
+        "items": 2,
+        "limits": 2,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "exact_location_pairs": 2,
+      "explicit": {
+        "items": 2,
+        "limits": 2,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "plugin_allowed": [
+        "C2",
+        "S2"
+      ],
+      "tools": {
+        "allowed": [
+          "C2",
+          "S2"
+        ],
+        "F": "C1",
+        "A": [
+          "C2",
+          "S2"
+        ],
+        "route": "explain",
+        "A_status": [
+          "ok",
+          "ok"
+        ],
+        "F_facts": [
+          "none@1",
+          "type:string"
+        ],
+        "A_facts": [
+          "int_parsing",
+          "none@2",
+          "type:integer"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 1,
+        "F_required": 0,
+        "A_required": 2,
+        "required": 2
+      },
+      "pipeline": {
+        "stop": "check_request",
+        "rounds": [],
+        "baseline": null,
+        "fixture_errors": 2
+      },
+      "variants": {
+        "actual_422_items": 1
+      },
+      "paste_http": 200,
+      "elapsed_ms": 191.1
+    },
+    {
+      "id": "10",
+      "bare": {
+        "items": 3,
+        "limits": 0,
+        "sources": [
+          "none",
+          "none",
+          "none"
+        ]
+      },
+      "default": {
+        "items": 3,
+        "limits": 3,
+        "sources": [
+          "none",
+          "none",
+          "none"
+        ]
+      },
+      "exact_location_pairs": 3,
+      "explicit": {
+        "items": 3,
+        "limits": 3,
+        "sources": [
+          "none",
+          "none",
+          "none"
+        ]
+      },
+      "plugin_allowed": [
+        "C1",
+        "C2",
+        "C3",
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "tools": {
+        "allowed": [
+          "C1",
+          "C2",
+          "C3",
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "F": "C1",
+        "A": [
+          "C2",
+          "C3"
+        ],
+        "route": "explain",
+        "A_status": [
+          "ok",
+          "ok"
+        ],
+        "F_facts": [
+          "none@1",
+          "type:integer"
+        ],
+        "A_facts": [
+          "maximum:7",
+          "minLength:5",
+          "none@2",
+          "none@3",
+          "type:integer",
+          "type:string"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 3,
+        "F_required": 0,
+        "A_required": 2,
+        "required": 2
+      },
+      "pipeline": {
+        "stop": "needs_input",
+        "rounds": [],
+        "baseline": {
+          "static": "invalid",
+          "demo": "not_run",
+          "issues": 3
+        },
+        "fixture_errors": 3
+      },
+      "variants": {
+        "unqueried": [
+          1
+        ]
+      },
+      "paste_http": 200,
+      "elapsed_ms": 207.0
+    },
+    {
+      "id": "11",
+      "bare": {
+        "items": 2,
+        "limits": 0,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "default": {
+        "items": 2,
+        "limits": 2,
+        "sources": [
+          "none",
+          "none"
+        ]
+      },
+      "exact_location_pairs": 2,
+      "explicit": {
+        "items": 2,
+        "limits": 2,
+        "sources": [
+          "same_name_query",
+          "converted"
+        ]
+      },
+      "plugin_allowed": [
+        "C1",
+        "C2",
+        "S1",
+        "S2"
+      ],
+      "tools": {
+        "allowed": [
+          "C1",
+          "C2",
+          "S1",
+          "S2"
+        ],
+        "F": "C1",
+        "A": [
+          "C1",
+          "C2"
+        ],
+        "route": "explain",
+        "A_status": [
+          "ok",
+          "ok"
+        ],
+        "F_facts": [
+          "maximum:49",
+          "minimum:40",
+          "same_name_query@1",
+          "type:integer"
+        ],
+        "A_facts": [
+          "converted@2",
+          "maximum:49",
+          "minLength:4",
+          "minimum:40",
+          "same_name_query@1",
+          "type:integer",
+          "type:string"
+        ],
+        "mock_requests": [
+          2,
+          3
+        ],
+        "D_rows": 2,
+        "F_required": 1,
+        "A_required": 2,
+        "required": 2
+      },
+      "pipeline": {
+        "stop": "passed",
+        "rounds": [
+          {
+            "n": 1,
+            "check": {
+              "static": "invalid",
+              "demo": "not_run",
+              "issues": 1
+            },
+            "steps": [
+              {
+                "error_index": 1,
+                "op": "user_draft",
+                "new_codes": [
+                  "minimum"
+                ]
+              },
+              {
+                "error_index": 2,
+                "op": "stringify_number",
+                "new_codes": []
+              }
+            ]
+          },
+          {
+            "n": 2,
+            "check": {
+              "static": "passed",
+              "demo": "not_run",
+              "issues": 0
+            },
+            "steps": [
+              {
+                "error_index": 1,
+                "op": "use_same_name_query",
+                "new_codes": []
+              },
+              {
+                "error_index": 2,
+                "op": "stringify_number",
+                "new_codes": []
+              }
+            ]
+          }
+        ],
+        "baseline": {
+          "static": "invalid",
+          "demo": "not_run",
+          "issues": 2
+        },
+        "workflow": {
+          "paused": true,
+          "restart_rebind": true,
+          "changed": 409,
+          "cancel_resume": 409,
+          "concurrent_same": 202,
+          "other_key": 409,
+          "copies": 1,
+          "resent": false,
+          "subset": {
+            "static": "invalid",
+            "fixture": 422
+          },
+          "full": {
+            "static": "passed",
+            "fixture": 200
+          }
+        },
+        "fixture_errors": 2
+      },
+      "variants": {},
+      "paste_http": 200,
+      "elapsed_ms": 1793.5
+    },
+    {
+      "id": "12",
+      "bare": {
+        "items": 0,
+        "limits": 0,
+        "sources": []
+      },
+      "default": {
+        "items": 0,
+        "limits": 0,
+        "sources": []
+      },
+      "exact_location_pairs": null,
+      "explicit": {
+        "items": 0,
+        "limits": 0,
+        "sources": []
+      },
+      "plugin_allowed": [],
+      "tools": {
+        "allowed": [],
+        "F": null,
+        "A": [],
+        "route": "local",
+        "A_status": [],
+        "F_facts": [],
+        "A_facts": [],
+        "mock_requests": [
+          0,
+          0
+        ],
+        "D_rows": 0,
+        "F_required": 0,
+        "A_required": 0,
+        "required": 0
+      },
+      "pipeline": {
+        "stop": "rejected",
+        "rounds": [],
+        "baseline": null,
+        "fixture_errors": 21
+      },
+      "variants": {
+        "tail_alone_visible": true,
+        "http": 422
+      },
+      "paste_http": 200,
+      "elapsed_ms": 87.9
+    }
+  ],
+  "cards": {
+    "import": 11,
+    "plugin": 11,
+    "paste": 11
+  },
+  "scans": {
+    "logs": 174,
+    "events": 54,
+    "outbound": 60,
+    "direct": 13,
+    "db": 4,
+    "wal": 4,
+    "node_stdout": 1,
+    "node_stderr": 1,
+    "cards": 33
+  },
+  "canary_hits": 0,
+  "proposed_plan": {
+    "probe": 1,
+    "smoke": [
+      "01",
+      "05",
+      "11"
+    ],
+    "smoke_including_probe": 19,
+    "full": [
+      "01",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "10",
+      "11"
+    ],
+    "max_requests_including_smoke": 49,
+    "estimated_max_tokens": 147000,
+    "proposed_yuan": 3
+  }
+}
