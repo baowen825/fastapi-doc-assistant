@@ -89,8 +89,9 @@ def database(*, readonly=True):
 
 
 @contextmanager
-def mysql_cursor(*, readonly=True):
+def mysql_cursor(*, readonly=True, read_timeout=3, write_timeout=3):
     options = mysql_options()
+    options.update(read_timeout=read_timeout, write_timeout=write_timeout)
     try:
         import pymysql
         db = pymysql.connect(cursorclass=pymysql.cursors.DictCursor, **options)
@@ -102,7 +103,8 @@ def mysql_cursor(*, readonly=True):
                 cursor.execute("SET SESSION innodb_lock_wait_timeout = 2")
                 cursor.execute("SET SESSION lock_wait_timeout = 2")
                 cursor.execute("SELECT @@SESSION.sql_mode AS modes")
-                if "STRICT_TRANS_TABLES" not in cursor.fetchone()["modes"].split(","):
+                modes = (cursor.fetchone() or {}).get("modes", "")
+                if "STRICT_TRANS_TABLES" not in modes.split(","):
                     unavailable("sql_mode")
                 cursor.execute("START TRANSACTION READ ONLY" if readonly else "START TRANSACTION")
                 yield cursor

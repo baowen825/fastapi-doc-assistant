@@ -249,11 +249,12 @@ def test_bad_sqlite_schema_rejected_without_partial_upgrade(monkeypatch):
         assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='case_resolutions'").fetchone()
 
 
-def test_mysql_session_rejects_non_strict_mode_and_rolls_back():
+@pytest.mark.parametrize("row", [None, {"modes": "NO_ENGINE_SUBSTITUTION"}])
+def test_mysql_session_rejects_non_strict_mode_and_rolls_back(row):
     driver = SimpleNamespace(connect=MagicMock(), MySQLError=OSError, cursors=SimpleNamespace(DictCursor=dict))
     db = driver.connect.return_value
     cursor = db.cursor.return_value.__enter__.return_value
-    cursor.fetchone.return_value = {"modes": "NO_ENGINE_SUBSTITUTION"}
+    cursor.fetchone.return_value = row
     with patch.dict(sys.modules, pymysql=driver):
         res = TestClient(app).get("/cases")
     assert res.status_code == 503
@@ -283,6 +284,8 @@ def test_mysql_lock_then_upsert_and_readonly_lookup_without_network():
     assert sql[-2] == "START TRANSACTION READ ONLY"
     assert calls[-1].args == (store.MYSQL_MATCHES, (store.match_hash(key), key))
     assert driver.connect.call_count == db.commit.call_count == db.close.call_count == 2
+    for request in driver.connect.call_args_list:
+        assert [request.kwargs[k + "_timeout"] for k in ("connect", "read", "write")] == [2, 3, 3]
 
 
 def make_source(path, *, legacy=False):
@@ -365,8 +368,8 @@ def test_dry_run_read_only_without_network(tmp_path, legacy, capsys):
     cursor.mogrify.return_value = "SELECT '🌱'"
 
     @contextmanager
-    def target(*, readonly):
-        assert readonly
+    def target(*, readonly, read_timeout, write_timeout):
+        assert readonly and (read_timeout, write_timeout) == (30, 30)
         yield cursor
 
     with patch.object(migration, "mysql_cursor", target), patch.object(migration, "check_mysql_schema"):
@@ -377,6 +380,31 @@ def test_dry_run_read_only_without_network(tmp_path, legacy, capsys):
     output = capsys.readouterr().out
     assert migration.WARNING in output and "CANARY" not in output and str(path) not in output
     assert ("笔记 0" if legacy else "笔记 7") in output
+
+
+def test_migration_timeouts_lock_and_changed_source_after_commit(tmp_path):
+    path = make_source(tmp_path / "source.db")
+    driver = SimpleNamespace(connect=MagicMock(), MySQLError=OSError, cursors=SimpleNamespace(DictCursor=dict))
+    db = driver.connect.return_value
+    cursor = db.cursor.return_value.__enter__.return_value
+    modes = {"modes": "STRICT_TRANS_TABLES"}
+    cursor.fetchone.side_effect = [modes, {"acquired": 1}, modes, {"next_id": 8}]
+
+    def commit():
+        if db.commit.call_count == 1:
+            with path.open("ab") as stream:
+                stream.write(b"changed")
+
+    db.commit.side_effect = commit
+    with (patch.dict(sys.modules, pymysql=driver), patch.object(migration, "preflight"),
+          patch.object(migration, "verify"), pytest.raises(
+              migration.MigrationError, match="已提交但复核失败，请停写检查目标，勿重复导入")):
+        migration.migrate(path, apply=True)
+    assert driver.connect.call_count == 2
+    for request in driver.connect.call_args_list:
+        assert [request.kwargs[k + "_timeout"] for k in ("connect", "read", "write")] == [2, 30, 30]
+    cursor.execute.assert_any_call(
+        "SELECT GET_LOCK(CONCAT('cases_migrate:', LEFT(SHA2(DATABASE(), 256), 16)), 0) AS acquired")
 
 
 def test_packet_bound_includes_escaped_utf8_and_command_byte():
@@ -435,7 +463,7 @@ def test_mysql_real_migration(mysql, tmp_path, layout):
 def test_mysql_rollback_and_migration_lock(mysql, tmp_path):
     source = make_source(tmp_path / "old.db")
     with store.mysql_cursor(readonly=False) as cur:
-        cur.execute("SELECT GET_LOCK('cases_migrate', 0) AS acquired")
+        cur.execute(migration.LOCK_SQL)
         assert cur.fetchone()["acquired"] == 1
         with pytest.raises(migration.MigrationError, match="已有"):
             migration.migrate(source, apply=True)

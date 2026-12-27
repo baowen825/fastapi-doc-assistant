@@ -22,7 +22,7 @@ WORKDIR /app
 ARG WITH_MYSQL=0
 COPY requirements.txt requirements-mysql.txt ./
 RUN pip install --no-cache-dir -r requirements.txt \
-    && if [ "$WITH_MYSQL" = 1 ]; then pip install --no-cache-dir -r requirements-mysql.txt; fi \
+    && case "$WITH_MYSQL" in 0) : ;; 1) pip install --no-cache-dir -r requirements-mysql.txt ;; *) exit 1 ;; esac \
     && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu" \
     && pip install --no-cache-dir -c requirements.txt "sentence-transformers==6.3.0" "chromadb==1.5.9" \
     && pip check

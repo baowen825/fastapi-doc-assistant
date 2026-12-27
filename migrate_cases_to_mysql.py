@@ -17,6 +17,7 @@ INSERT_NOTE = """INSERT INTO case_resolutions (case_id, note, verified_at, match
     VALUES (%s, %s, %s, %s, %s)"""
 ORPHANS = """SELECT 1 FROM case_resolutions r LEFT JOIN cases c ON c.id = r.case_id
              WHERE c.id IS NULL LIMIT 1"""
+LOCK_SQL = "SELECT GET_LOCK(CONCAT('cases_migrate:', LEFT(SHA2(DATABASE(), 256), 16)), 0) AS acquired"
 
 
 class MigrationError(Exception):
@@ -132,33 +133,38 @@ def verify(cursor, snapshot):
 
 
 def migrate(source, *, apply=False):
-    with source_snapshot(source) as (snapshot, unchanged):
-        counts = len(snapshot.cases), len(snapshot.resolutions), len(snapshot.matches)
-        with mysql_cursor(readonly=not apply) as cursor:
-            if apply:
-                # The advisory lock is released on connection close, after commit/rollback.
-                cursor.execute("SELECT GET_LOCK('cases_migrate', 0) AS acquired")
-                if cursor.fetchone()["acquired"] != 1:
-                    raise MigrationError("已有迁移任务")
-            preflight(cursor, snapshot)
-            if not apply:
-                return counts
-            for sql, args in snapshot.inserts():
-                cursor.execute(sql, args)
-            verify(cursor, snapshot)
-            unchanged()
-        # Explicit positive IDs advance InnoDB's counter. Never ALTER a live transaction.
-        try:
-            with mysql_cursor() as cursor:
+    committed = False
+    try:
+        with source_snapshot(source) as (snapshot, unchanged):
+            counts = len(snapshot.cases), len(snapshot.resolutions), len(snapshot.matches)
+            with mysql_cursor(readonly=not apply, read_timeout=30, write_timeout=30) as cursor:
+                if apply:
+                    # The advisory lock is released on connection close, after commit/rollback.
+                    cursor.execute(LOCK_SQL)
+                    if cursor.fetchone()["acquired"] != 1:
+                        raise MigrationError("已有迁移任务")
+                preflight(cursor, snapshot)
+                if not apply:
+                    return counts
+                for sql, args in snapshot.inserts():
+                    cursor.execute(sql, args)
+                verify(cursor, snapshot)
+                unchanged()
+            committed = True
+            # Explicit positive IDs advance InnoDB's counter. Never ALTER a live transaction.
+            with mysql_cursor(read_timeout=30, write_timeout=30) as cursor:
                 verify(cursor, snapshot)
                 cursor.execute("SET SESSION information_schema_stats_expiry = 0")
                 cursor.execute("""SELECT AUTO_INCREMENT AS next_id FROM information_schema.TABLES
                     WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='cases'""")
                 if (cursor.fetchone()["next_id"] or 0) <= snapshot.max_id:
                     raise MigrationError("自增序号异常")
-        except (HTTPException, MigrationError):
+            return counts
+    except (HTTPException, MigrationError, OSError, ValueError):
+        # The source's final fingerprint check runs when source_snapshot exits.
+        if committed:
             raise MigrationError("已提交但复核失败，请停写检查目标，勿重复导入") from None
-        return counts
+        raise
 
 
 def main(argv=None):
