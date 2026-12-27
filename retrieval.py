@@ -33,11 +33,12 @@ class SearchResult:
     route: str
     items: list[Evidence]
     degraded: bool = False
+    chunks_state: str = "ok"
 
     @property
     def status(self):
         if not self.items:
-            return "empty"
+            return "empty" if self.chunks_state == "ok" else "unavailable"
         return "degraded" if self.degraded else "ok"
 
 
@@ -94,11 +95,24 @@ def rule_evidence(kind: str) -> Evidence:
                     source_url=RULE_URL + "#" + kind, metadata={"section": kind})
 
 
-def read_documents() -> list[Evidence]:
+def read_documents(*, bounded=False) -> list[Evidence]:
     """Use the same local chunks as build_index.py, no extra download."""
-    if not CHUNKS.is_file():
+    if bounded:
+        # The stdio adapter never follows a redirected data directory or file.
+        if CHUNKS.resolve() != CHUNKS or (CHUNKS.exists() and not CHUNKS.is_file()):
+            raise ValueError("Invalid chunks path")
+        limit = 2 * 1024 * 1024
+        with CHUNKS.open("rb") as stream:
+            raw = stream.read(limit + 1)
+        if len(raw) > limit:
+            raise ValueError("Oversized chunks")
+        chunks = json.loads(raw.decode("utf-8"))
+        if not isinstance(chunks, list):
+            raise ValueError("Invalid chunks")
+    elif not CHUNKS.is_file():
         return []
-    chunks = json.loads(CHUNKS.read_text(encoding="utf-8"))
+    else:
+        chunks = json.loads(CHUNKS.read_text(encoding="utf-8"))
     return [document(chunk) for chunk in chunks]
 
 
@@ -120,7 +134,7 @@ def _vector_ready():
                 and (index.INDEX_DIR / "chroma.sqlite3").is_file())
 
 
-def retrieve_for_error(location: str, error_type: str) -> SearchResult:
+def retrieve_for_error(location: str, error_type: str, *, allow_vectors=True) -> SearchResult:
     """One typed lookup. No model warmup, untrusted search text or generated answer."""
     if location not in LOCATIONS or error_type not in RULE_TEXT:
         return SearchResult("rules", [])
@@ -128,15 +142,15 @@ def retrieve_for_error(location: str, error_type: str) -> SearchResult:
     if error_type == "missing" and location in ("body", "query"):
         queries = (query_for(location, error_type),)
     plan = Plan("mixed" if queries else "rules", (error_type,), queries)
-    return _retrieve_plan(plan, warm_only=True)
+    return _retrieve_plan(plan, warm_only=True, allow_vectors=allow_vectors)
 
 
-def retrieve_evidence(question: str, use_error_hints=True) -> SearchResult:
-    return _retrieve_plan(route_query(question, use_error_hints))
+def retrieve_evidence(question: str, use_error_hints=True, *, allow_vectors=True) -> SearchResult:
+    return _retrieve_plan(route_query(question, use_error_hints), allow_vectors=allow_vectors)
 
 
-def _retrieve_plan(plan, *, warm_only=False):
-    if plan.name == "vector":
+def _retrieve_plan(plan, *, warm_only=False, allow_vectors=True):
+    if plan.name == "vector" and allow_vectors:
         try:
             return SearchResult(plan.name, vector_documents(plan.queries[0]))
         except OFFLINE_ERRORS as exc:
@@ -145,11 +159,18 @@ def _retrieve_plan(plan, *, warm_only=False):
     if not plan.queries:
         return SearchResult(plan.name, rules)
 
-    degraded = False
+    degraded = not allow_vectors
+    chunks_state = "ok"
     try:
-        docs = read_documents()
+        docs = read_documents() if allow_vectors else read_documents(bounded=True)
+    except FileNotFoundError:
+        docs, degraded = [], True
+        if not allow_vectors:
+            chunks_state = "missing"
     except (*OFFLINE_ERRORS, KeyError, TypeError, AttributeError):
         docs, degraded = [], True
+        if not allow_vectors:
+            chunks_state = "error"
     groups = []
     missing_index = None
     for query in plan.queries:
@@ -157,15 +178,17 @@ def _retrieve_plan(plan, *, warm_only=False):
             keyword = bm25(query, docs)
         except OFFLINE_ERRORS:
             keyword, degraded = [], True
-        try:
-            if warm_only and not _vector_ready():
-                raise FileNotFoundError("本地向量检索未就绪。")
-            vector = vector_documents(query, limit=5)
-            if warm_only and not vector:
+        vector = []
+        if allow_vectors:
+            try:
+                if warm_only and not _vector_ready():
+                    raise FileNotFoundError("本地向量检索未就绪。")
+                vector = vector_documents(query, limit=5)
+                if warm_only and not vector:
+                    degraded = True
+            except OFFLINE_ERRORS:
                 degraded = True
-        except OFFLINE_ERRORS:
-            vector, degraded = [], True
-            missing_index = FileNotFoundError("本地向量索引不可用。")
+                missing_index = FileNotFoundError("本地向量索引不可用。")
         ranked = reciprocal_rank_fusion(keyword, vector)
         # Only include the matching parameter source for "missing" errors.
         if query == query_for("body", "missing"):
@@ -184,6 +207,5 @@ def _retrieve_plan(plan, *, warm_only=False):
     if not examples and not rules and missing_index:
         raise missing_index
     # Keep the specific FastAPI example first for a single missing-field rule.
-    if plan.rules == ("missing",):
-        return SearchResult(plan.name, examples + rules, degraded)
-    return SearchResult(plan.name, rules + examples, degraded)
+    items = examples + rules if plan.rules == ("missing",) else rules + examples
+    return SearchResult(plan.name, items, degraded, chunks_state)

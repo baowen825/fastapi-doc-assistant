@@ -42,6 +42,34 @@ jobs:
       - name: Run offline pytest suite
         run: python -m pytest -q --tb=short -rs
 
+  mcp:
+    name: MCP offline tests (Python 3.13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHON_DOTENV_DISABLED: "1"
+      HF_HUB_OFFLINE: "1"
+      ANONYMIZED_TELEMETRY: "False"
+      OTEL_SDK_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-mcp.txt
+      - name: Install and check optional MCP dependencies
+        run: |
+          python -m pip install -r requirements.txt -r requirements-mcp.txt
+          python -m pip check
+          python -c "from mcp.server.lowlevel import Server"
+      - name: Run offline tools and stdio tests
+        run: |
+          unset DEEPSEEK_API_KEY
+          python -m pytest -q --tb=short -rs test_mcp_tools.py test_mcp_stdio.py
+
   frontend:
     name: Frontend tests and build (Node 24)
     runs-on: ubuntu-latest

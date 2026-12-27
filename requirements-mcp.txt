@@ -1,0 +1,10 @@
+# Optional stdio server, installed alongside requirements.txt on Python 3.13.
+mcp==2.4.1
+mcp-types==2.4.1
+python-multipart==0.0.37
+sse-starlette==4.0.4
+pywin32==312; sys_platform == "win32"
+PyJWT[crypto]==2.15.1
+cryptography==51.0.1
+cffi==2.1.1
+pycparser==3.12
