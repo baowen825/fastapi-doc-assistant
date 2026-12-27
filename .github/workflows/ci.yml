@@ -68,7 +68,7 @@ jobs:
       - name: Run offline tools and stdio tests
         run: |
           unset DEEPSEEK_API_KEY
-          python -m pytest -q --tb=short -rs test_mcp_tools.py test_mcp_stdio.py
+          python -m pytest -q --tb=short -rs test_mcp_tools.py test_mcp_stdio.py test_skill.py
 
   frontend:
     name: Frontend tests and build (Node 24)

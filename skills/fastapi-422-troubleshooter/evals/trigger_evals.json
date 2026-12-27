@@ -1,0 +1,22 @@
+[
+  {"query": "我的 FastAPI 接口报了 422 Unprocessable Content，返回了 detail 列表里的 missing 和 string_type，帮我安全定位一下先别执行 curl", "should_trigger": true},
+  {"query": "RequestValidationError 提示 body.items[1].count 是 int_parsing，但我传的明明像数字，怎么按规则核对？", "should_trigger": true},
+  {"query": "OpenAPI 静态校验说 query active=yes 和 body servings=\"3\" 都是 invalid，为什么 FastAPI 运行期却返回 200？", "should_trigger": true},
+  {"query": "我只有一条脱敏后的 422 detail：[{\"loc\":[\"header\",\"x-region\"],\"type\":\"string_too_short\"}]，里面还有敏感令牌已经遮掉了，怎么排查？", "should_trigger": true},
+  {"query": "帮我对照内联 OpenAPI 3.1 文档检查这个脱敏 JSON 样本有没有漏字段或越界，顺便标出 pattern 和 format 哪些没查到", "should_trigger": true},
+  {"query": "我的接口返回了 422 报错，怎么办？需要我先提供哪些脱敏信息？", "should_trigger": true},
+  {"query": "Pydantic 报错 extra_forbidden，loc 指向 body.config.legacy_mode，帮我拆分事实、推断和需要我确认的修改项", "should_trigger": true},
+  {"query": "We got a 422 validation error from FastAPI with loc [\"body\", \"promo_code\"] and type string_too_long; diagnose it safely without replaying the request", "should_trigger": true},
+  {"query": "没有连接 fastapi-422 MCP 的情况下，能帮我按排障纪律分析一下 [{\"loc\":[\"body\",\"amount\"],\"type\":\"string_type\"}] 吗？", "should_trigger": true},
+  {"query": "接口报 float_parsing 和 greater_than_equal，给我一份待人工确认的修复核对清单，不要直接改我的请求参数", "should_trigger": true},
+  {"query": "我的 FastAPI 接口返回 500 Internal Server Error，日志里是 ZeroDivisionError，帮我看看哪一行代码除了零", "should_trigger": false},
+  {"query": "帮我排查登录接口为什么一直返回 401 Unauthorized，JWT 的 exp 和签名算法怎么在 PyJWT 里校验？", "should_trigger": false},
+  {"query": "我想把 SQLite 的 cases.db 迁移到 MySQL 8.4，compose.yaml 的 mysql profile 和环境变量怎么配？", "should_trigger": false},
+  {"query": "Vue 3 前端页面里的表单按钮在窄屏下换行了，帮我调一下 CSS flex 布局", "should_trigger": false},
+  {"query": "帮我从零写一个新的 Pydantic v2 BaseModel，用于表示商品 SKU、库存和可选折扣字段", "should_trigger": false},
+  {"query": "FastAPI 线上 QPS 上不去，帮我分析异步接口里阻塞 IO 和 uvicorn worker 数量怎么调优", "should_trigger": false},
+  {"query": "把这条 Bash 的 curl -H -d 命令翻译成 Windows PowerShell 的 Invoke-RestMethod 写法", "should_trigger": false},
+  {"query": "Docker Compose 启动时报错 port 8765 is already allocated，帮我找一下本机哪个进程占了端口", "should_trigger": false},
+  {"query": "怎么给 FastAPI 的 Swagger UI 自定义主题配色、隐藏某些内部路由？", "should_trigger": false},
+  {"query": "我的 Python 命令行脚本在遍历字典时抛出 TypeError: unhashable type list，帮我修一下", "should_trigger": false}
+]
