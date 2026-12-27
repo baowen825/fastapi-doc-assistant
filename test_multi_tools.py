@@ -60,9 +60,11 @@ def wire(monkeypatch):
         if reply == "timeout":
             raise httpx2.ReadTimeout("CANARY_TIMEOUT", request=request)
         reason = reply.pop("finish", "tool_calls" if reply.get("tool_calls") else "stop")
+        count = reply.pop("choice_count", 1)
         return httpx2.Response(200, json={
             "id": "reply", "model": "deepseek-flash", "created": 100, "object": "chat.completion",
-            "choices": [{"index": 0, "finish_reason": reason, "message": {"role": "assistant", **reply}}]})
+            "choices": [{"index": i, "finish_reason": reason, "message": {"role": "assistant", **reply}}
+                        for i in range(count)]})
 
     def offline(**kwargs):
         with kwargs.pop("http_client") as configured:
@@ -94,8 +96,13 @@ def test_roundtrip_two_tools_and_only_safe_objects(wire):
     result = post(data)
     assert result["route"] == "explain" and "[2.1]" in result["answer"]
     assert result["tool"]["status"] == "completed"
+    assert "detail_code" not in result["tool"]
     assert result["suggestions"][1]["candidate"] == "789654"
     assert [s["tool_choice"] for s in sent] == ["auto", "auto", "none"]
+    assert all("parallel_tool_calls" not in s for s in sent)
+    system = sent[0]["messages"][0]["content"]
+    assert "禁止并行" in system and "恰好 1 个" in system and "第 0 步不得输出 explain" in system
+    assert '"need":"contract"' not in system
     assert result["tool"]["tool_calls"] == 2 and result["tool"]["model_requests"] == 3
     assert all(step["paired"] for step in result["tool"]["steps"])
     assert {t["function"]["name"] for t in sent[0]["tools"]} == {FIELD, SEARCH}
@@ -194,7 +201,40 @@ def test_stop_with_valid_clarification_and_tool_call_is_rejected(wire):
     replies.append({**batch(call(SEARCH)), **clarify("contract"), "finish": "stop"})
     data = post({"detail": order()["detail"]})
     assert data["tool"]["status"] == "fallback" and data["tool"]["tool_calls"] == 0
+    assert data["tool"]["detail_code"] == "protocol_terminal"
     assert len(sent) == 1
+
+
+@pytest.mark.parametrize("reply, code", [
+    (batch(call(), call(SEARCH, 2, "CANARY_ID")), "protocol_batch"),
+    ({"finish": "tool_calls", "tool_calls": []}, "protocol_batch"),
+    (batch(call(tag="CANARY ID")), "protocol_id"),
+    (batch(call(args='{"error_index":1,"error_index":2}')), "protocol_args"),
+    (batch(call(args='{"error_index":NaN}')), "protocol_args"),
+    (batch(call(index=True)), "protocol_args"),
+    (batch(call("CANARY_TOOL")), "protocol_scope"),
+    ({"content": "CANARY_TEXT"}, "protocol_terminal"),
+    ({"content": '{"route":"explain","steps":[true]}'}, "protocol_terminal"),
+    (clarify("contract"), "protocol_need"),
+    (final(), "protocol_ref"),
+    ({**batch(call()), "finish": "length"}, "protocol_finish"),
+    ({"choice_count": 0}, "protocol_shape"),
+    ({"choice_count": 2}, "protocol_shape"),
+])
+def test_protocol_details_are_fixed_codes_only(wire, reply, code):
+    sent, replies = wire
+    original = order()
+    original["body"]["code"] = 123
+    original["detail"].append({"loc": ["body", "code"], "type": "string_type"})
+    replies.append(reply)
+    with patch("multi_tools.execute") as execute:
+        trace = post(original)["tool"]
+    assert trace["status"] == "fallback" and trace["reason"] == "protocol"
+    assert trace["detail_code"] == code and "CANARY" not in str(trace)
+    assert len(sent) == 1 and trace["tool_calls"] == 0
+    assert [t["function"]["parameters"]["properties"]["error_index"]["enum"]
+            for t in sent[0]["tools"]] == [[1, 2], [1, 2]]
+    execute.assert_not_called()
 
 
 @pytest.mark.parametrize("bad", [
@@ -215,6 +255,7 @@ def test_invalid_first_round_rejects_whole_batch(wire, bad):
     with patch("multi_tools.execute") as execute:
         result = post()["tool"]
     assert result["status"] == "fallback" and "CANARY" not in str(result)
+    assert ("detail_code" in result) == (result["reason"] == "protocol")
     assert len(sent) == 1 and result["tool_calls"] == 0
     execute.assert_not_called()
 
@@ -239,9 +280,11 @@ def test_third_call_forbidden_and_empty_step_not_citable(wire, monkeypatch):
     replies.extend([batch(call()), batch(call(SEARCH, tag="b")), batch(call(tag="c"))])
     data = post()["tool"]
     assert data["status"] == "fallback" and data["tool_calls"] == 2 and len(sent) == 3
+    assert data["detail_code"] == "protocol_terminal"
     monkeypatch.setattr(loop, "execute", lambda *_: {"error_index": 1, "status": "empty", "items": []})
     replies.extend([batch(call(SEARCH)), final()])
-    assert post()["tool"]["status"] == "fallback"
+    empty = post()["tool"]
+    assert empty["status"] == "fallback" and empty["detail_code"] == "protocol_ref"
 
 
 def test_tool_error_no_followup(wire):
@@ -297,7 +340,8 @@ def test_deadline_and_budget_prevent_transmission(wire, monkeypatch):
     assert post()["tool"]["reason"] == "timeout"
     monkeypatch.setattr(loop, "TOTAL_SECONDS", 20)
     monkeypatch.setattr(loop, "BUDGET", 260)
-    assert post()["tool"]["reason"] == "budget"
+    trace = post()["tool"]
+    assert trace["reason"] == "budget" and "detail_code" not in trace
     assert not wire[0]
 
 

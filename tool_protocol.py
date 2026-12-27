@@ -28,6 +28,17 @@ FACTS = {**RULE_TEXT, "body_required": "请求体中没有默认值的必填字�
 LOCATIONS = {"path": "路径参数", "body": "请求体", "query": "查询参数"}
 
 
+class ProtocolError(ValueError):
+    """Only these fixed codes may cross the response boundary."""
+
+    def __init__(self, code):
+        self.code = code if code in (
+            "protocol_finish", "protocol_batch", "protocol_id", "protocol_args",
+            "protocol_scope", "protocol_terminal", "protocol_need", "protocol_ref", "protocol_shape",
+        ) else "protocol_shape"
+        super().__init__(self.code)
+
+
 def _invalid_number(_):
     raise ValueError("invalid number")
 
@@ -153,20 +164,25 @@ def definitions(available):
 
 
 def parse_call(choice, available, seen_ids):
+    if choice.finish_reason != "tool_calls":
+        raise ProtocolError("protocol_finish")
     calls = choice.message.tool_calls
-    if choice.finish_reason != "tool_calls" or not calls or len(calls) != 1:
-        raise ValueError("invalid batch")
+    if not calls or len(calls) != 1:
+        raise ProtocolError("protocol_batch")
     call = calls[0]
-    if (call.type != "function" or not isinstance(call.id, str)
+    if (getattr(call, "type", None) != "function" or not isinstance(getattr(call, "id", None), str)
             or not re.fullmatch(r"[\x21-\x7e]{1,256}", call.id) or call.id in seen_ids):
-        raise ValueError("invalid id")
-    raw = call.function.arguments
+        raise ProtocolError("protocol_id")
+    raw = getattr(call.function, "arguments", None)
     if not isinstance(raw, str) or len(raw) > 256:
-        raise ValueError("invalid arguments")
-    args = LookupArgs.model_validate(strict_json_loads(raw))
+        raise ProtocolError("protocol_args")
+    try:
+        args = LookupArgs.model_validate(strict_json_loads(raw))
+    except (ValueError, TypeError, RecursionError, OverflowError):
+        raise ProtocolError("protocol_args") from None
     key = (call.function.name, args.error_index)  # sole argument, canonical integer
     if key not in available:
-        raise ValueError("not available")
+        raise ProtocolError("protocol_scope")
     canonical = {"id": call.id, "type": "function",
                  "function": {"name": key[0], "arguments": encode(args.model_dump())}}
     return key, canonical
@@ -204,22 +220,26 @@ def render_terminal(choice, items, results, allowed_needs):
     raw = choice.message.content
     if (choice.finish_reason != "stop" or choice.message.tool_calls
             or not isinstance(raw, str) or len(raw) > 512):
-        raise ValueError("invalid final response")
-    decision = strict_json_loads(raw)
-    if not isinstance(decision, dict):
-        raise ValueError("invalid decision")
-    if decision.get("route") == "clarify":
-        question = Clarify.model_validate(decision)
-        i = question.error_index
-        if question.need not in allowed_needs.get(i, ()):
-            raise ValueError("invalid need")
+        raise ProtocolError("protocol_terminal")
+    try:
+        data = strict_json_loads(raw)
+        if not isinstance(data, dict):
+            raise ValueError
+        schema = Clarify if data.get("route") == "clarify" else Explain
+        decision = schema.model_validate(data)
+    except (ValueError, TypeError, RecursionError, OverflowError):
+        raise ProtocolError("protocol_terminal") from None
+    if isinstance(decision, Clarify):
+        i = decision.error_index
+        if decision.need not in allowed_needs.get(i, ()):
+            raise ProtocolError("protocol_need")
         prompt = {"business_value": ask_for(items[i-1]["target"]),
                   "contract": "请补充匹配的脱敏 OpenAPI 接口定义。",
                   "detail": "请核对同一次请求的脱敏 detail、位置和错误类型。"}
-        return "clarify", f"第 {i} 项，" + prompt[question.need]
-    steps = Explain.model_validate(decision).steps
+        return "clarify", f"第 {i} 项，" + prompt[decision.need]
+    steps = decision.steps
     if len(set(steps)) != len(steps) or any(
         not 1 <= n <= len(results) or results[n-1].get("status") == "empty" for n in steps
     ):
-        raise ValueError("unsupported reference")
+        raise ProtocolError("protocol_ref")
     return "explain", "\n".join(_render_step(n, results[n-1]) for n in steps)

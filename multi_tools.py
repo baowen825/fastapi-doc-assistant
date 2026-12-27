@@ -10,7 +10,7 @@ from openai import APITimeoutError, DefaultHttpxClient, OpenAI, OpenAIError
 
 from context_budget import estimate
 from tool_calling import MODEL
-from tool_protocol import definitions, encode, execute, parse_call, permissions, render_terminal
+from tool_protocol import ProtocolError, definitions, encode, execute, parse_call, permissions, render_terminal
 
 TOTAL_SECONDS, MODEL_SECONDS, TOOL_SECONDS = 20, 8, 2
 MAX_REQUESTS, MAX_CALLS = 3, 2
@@ -18,14 +18,15 @@ BUDGET, OUTPUT = 3000, 256
 _WORKER_SLOTS = BoundedSemaphore(8)
 
 SYSTEM = (
-    "你是只读排障选择器。每轮最多选择一个可用工具查一项，最多两步，不重复。"
+    "你是只读排障选择器。调用工具时，每次回复的 tool_calls 必须包含恰好 1 个调用。"
+    "禁止并行申请 2 个及以上调用，即使工具或序号不同。收到本次工具结果后再决定是否查下一项，最多两步，不重复。"
     "核实字段限制用 read_field_constraints，查规则或章节用 search_validation_evidence。"
     "body_required/query_required 分别表示请求体或查询参数的必填规则。候选来源不能证明业务值正确。"
     "终答只输出一个 JSON 对象，禁止正文和代码围栏。"
     '有证据时返回 {"route":"explain","steps":[1]}，steps 为已执行且非 empty 的工具步号，'
-    "从 1 开始，可选一到两步，不重复。未查证不得解释。"
-    '需要追问时返回 {"route":"clarify","error_index":1,"need":"contract"}，'
-    "缺少约束可追问 contract，详情不全可追问 detail，需要核实实际业务值可追问 business_value。"
+    "从 1 开始，可选一到两步，不重复。未查证的第 0 步不得输出 explain。"
+    '追问时仅含 "route":"clarify"、"error_index"（原序号）和 "need"。'
+    "缺约束时 need 用 contract，详情不全用 detail，需核实业务值用 business_value。"
 )
 
 
@@ -95,7 +96,7 @@ def _request(api_key, payload, remaining, check_current, before_send=lambda: Non
         reply = client.chat.completions.create(model=MODEL, **payload, max_tokens=OUTPUT,
                                                extra_body={"thinking": {"type": "disabled"}})
         if not reply.choices or len(reply.choices) != 1:
-            raise ValueError("invalid choice count")
+            raise ProtocolError("protocol_shape")
         return reply.choices[0]
 
 
@@ -173,7 +174,7 @@ def explain_with_tools(items, consent, check_current=lambda: None, *, started=No
                     raise TimeoutError
                 return finish("completed", route, answer)
             if payload["tool_choice"] == "none":
-                raise ValueError("forced stop")
+                raise ProtocolError("protocol_terminal")
             selection, call = parse_call(choice, available, seen_ids)
             seen_ids.add(call["id"])
             available.remove(selection)
@@ -199,7 +200,8 @@ def explain_with_tools(items, consent, check_current=lambda: None, *, started=No
         return finish("fallback", reason="budget")
     except (OpenAIError, httpx2.HTTPError):
         return finish("fallback", reason="service")
-    except (ValueError, TypeError, AttributeError, RecursionError, OverflowError):
+    except (ValueError, TypeError, AttributeError, RecursionError, OverflowError) as exc:
+        trace["detail_code"] = exc.code if isinstance(exc, ProtocolError) else "protocol_shape"
         return finish("fallback", reason="protocol")
     except Exception:
         # Fail closed even for an unexpected implementation/driver error. Never echo it.
