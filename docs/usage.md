@@ -127,7 +127,7 @@ python -m venv .venv
 
 ### 2. 配置 DeepSeek 密钥
 
-在项目根目录手动创建 `.env`，填入自己账户的密钥：
+在项目根目录将 [.env.example](../.env.example) 复制为 `.env`（Windows PowerShell：`copy .env.example .env`；Mac / Linux：`cp .env.example .env`），填入自己账户的密钥：
 
 ```dotenv
 DEEPSEEK_API_KEY=replace_with_your_key

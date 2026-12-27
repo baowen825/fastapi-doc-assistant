@@ -31,6 +31,9 @@
 4. **单机配对与本地端口**
    - 当前：配对文件 `pairings-v1.json` 仅存本机当前用户目录，绑定 `127.0.0.1`（适合个人本机使用）。
    - 后续方向：如未来演进为团队共享版，再升级为带账号/令牌与 HTTPS 的独立收集端。
+5. **多模型 API 兼容（OpenAI 兼容接口）**
+   - 当前：代码默认固定调用 DeepSeek（`https://api.deepseek.com`、`deepseek-flash`，读取本机 `.env` 的 `DEEPSEEK_API_KEY`）；已提供 `.env.example` 模板。
+   - 后续方向：增加可选环境变量（如 `LLM_BASE_URL`、`LLM_MODEL`，默认仍为 DeepSeek），支持通义千问、智谱、硅基流动、OpenAI、Ollama 本地模型等 OpenAI 兼容服务；普通问答即插即用，工具调用（`tool_calls`）需按厂商逐一实测后再宣称兼容。
 
 ## 总体推进顺序
 
