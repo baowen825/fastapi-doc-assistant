@@ -74,7 +74,7 @@ npm.cmd --prefix frontend run build
 3. 在「修复方法」中记录自己改了什么，勾选「我已复测」并保存。点「重新分析」再点「本地分析」，在右侧点击「查看本机已复测记录」。
 4. 把输入中的 `"path"` 改成 `"query"` 再分析。虽然字段同名，位置已经改变，刚才的方法不会出现。
 
-- 笔记存放在本机 SQLite 的 `case_resolutions` 表中。网页仅在你点击保存后写入。更改笔记会取消复测勾选，保存未确认的笔记会停止推荐该条。尚未保存的草稿仅在当前网页切换标签时保留，刷新后丢失。
+- 笔记存放在所选记录库的 `case_resolutions` 表中，默认使用本机 SQLite。网页仅在你点击保存后写入。更改笔记会取消复测勾选，保存未确认的笔记会停止推荐该条。尚未保存的草稿仅在当前网页切换标签时保留，刷新后丢失。
 - 系统按整组 `loc` 和 `type` 精确匹配。报错顺序可以不同，数组下标和字段层级必须一致。纯文本记录只供查阅。不同接口可能有相同的报错，请先对照当前接口再决定是否采用。这里的复测由用户确认，系统不替用户执行修复。
 - 推荐独立于模型调用，修复笔记不会拼进提示词。不要填写凭据和个人信息。当前版本面向个人本机使用，没有账号隔离。
 
@@ -100,7 +100,7 @@ npm.cmd --prefix frontend run build
 
 - **网页版排障。** 在 Vue 页面粘贴 FastAPI 的 422 响应体，或点击「填入示例」，即可查看字段诊断、修复建议和官方文档链接。页面显示排查中的状态和请求失败提示。
 - **带出处的 RAG。** 将三篇 FastAPI 官方文档切成 22 个片段，用 `multilingual-e5-small` 生成 384 维向量并存入 Chroma。后端从错误 JSON 提取 `loc` 和 `type`，可用它们改写检索词，再把检索到的片段交给 DeepSeek 生成回答。
-- **后端接口和存储。** `POST /ask` 提供直接问模型的对照，`POST /ask/rag` 提供检索问答。通过 `POST /cases` 和 `GET /cases/{case_id}` 可以写入和查询 SQLite 排障记录。模型连接失败、超时和文档索引缺失各有对应的接口提示。
+- **后端接口和存储。** `POST /ask` 提供直接问模型的对照，`POST /ask/rag` 提供检索问答。通过 `POST /cases` 和 `GET /cases/{case_id}` 可以写入和查询排障记录（默认 SQLite，可选 MySQL）。模型连接失败、超时和文档索引缺失各有对应的接口提示。
 - **本地 Docker 交付。** 镜像构建 Vue 网页，FastAPI 在同一个地址提供网页和 API。已在 Docker Desktop 的 Linux 容器中建库，并实测一条 422 报错取得字段诊断、DeepSeek 回答和三个官方文档链接。
 
 **2026-12-20 Docker 验收**　新版使用独立空数据卷构建并启动。已在浏览器验证订单复测和本地混合检索，重建容器后仍可读取测试记录并检索。另在禁网容器中用已有模型缓存和索引副本验证了两路检索。本轮没有调用 DeepSeek，也未部署到公网。
@@ -179,13 +179,64 @@ DEEPSEEK_API_KEY=replace_with_your_key
 
 ### 3. 初始化数据库
 
-首次使用或从只有 `cases` 表的旧版升级时，运行以下命令。桌面启动器与 Docker 容器会自动执行这一步。
+首次使用或从只有 `cases` 表的旧版升级时，运行以下命令。桌面启动器与 Docker 容器的 `--auto` 只自动初始化 SQLite。
 
 ```powershell
 .\.venv\Scripts\python.exe init_db.py
 ```
 
-该脚本使用 `CREATE TABLE IF NOT EXISTS`，重复执行不会清空已有表。排障记录保存到项目根目录的 `cases.db`。
+该脚本使用 `CREATE TABLE IF NOT EXISTS`，重复执行不会清空已有表。默认记录库为当前工作目录的 `cases.db`（本机从项目根目录运行，容器在 `/app/data`）。未设置 `CASES_BACKEND` 时默认 `sqlite`。显式空值、未知后端、缺驱动、缺表或连接失败时，记录接口返回脱敏 503，不自动切库。`/health` 只反映 Web 服务存活。
+
+#### 2.6.3 可选 MySQL 8.4
+
+> **SQLite 与 MySQL 为二选一后端，不会自动同步；正式启用 MySQL 并写入新数据后，切回 SQLite 只会看到旧快照，请勿来回切换。**
+
+仅切换 `cases` 和 `case_resolutions`。笔记不会进入文档检索或模型提示词。Chroma 和 LangGraph 的 `workflows.sqlite3` 保持独立。驱动显式关闭 TLS（`ssl_disabled=True`），仅限本机或可信私网。请保护数据库、备份和容器管理权限。
+
+1. **先停写并备份**。停止本机启动器或执行 `docker compose stop app`，确认源 SQLite 已干净关闭，保留原库和备份。只用 SQLite 时可跳过本节。
+2. 在项目根目录现有 `.env` 里加入下列配置。两个密码必须替换为各自的强密码，勿提交或输出 .env。现有进程环境变量优先。应用拒绝 root、空账号和空白密码。Compose 仅映射 `127.0.0.1:3306`，app 通过服务名 `mysql:3306` 连接。数据库账户和密码只在首次创建空数据卷时由镜像配置。
+
+```dotenv
+WITH_MYSQL=1
+CASES_BACKEND=mysql
+CASES_MYSQL_DATABASE=assistant_cases
+CASES_MYSQL_HOST=127.0.0.1
+CASES_MYSQL_PORT=3306
+CASES_MYSQL_USER=cases_app
+CASES_MYSQL_PASSWORD=
+MYSQL_ROOT_PASSWORD=
+```
+
+3. 启动数据库并等待健康检查。**按原库所在位置选择下列一条路径**。空库首次使用只需初始化，已有数据才需要迁移。
+
+```powershell
+docker compose --profile mysql up -d --wait mysql
+```
+
+**宿主机项目目录的 cases.db** 使用 Python 3.13，在项目根目录逐条执行。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-mysql.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe init_db.py
+.\.venv\Scripts\python.exe migrate_cases_to_mysql.py --source .\cases.db --dry-run
+```
+
+**Docker 的 app-data 卷内的 cases.db** 使用带驱动的镜像。不要把宿主机与容器里的两份 SQLite 当成同一份数据。
+
+```powershell
+docker compose build --build-arg WITH_MYSQL=1 app
+docker compose run --rm -T app python -m pip check
+docker compose run --rm -T app python /app/init_db.py
+docker compose run --rm -T app python /app/migrate_cases_to_mysql.py --source /app/data/cases.db --dry-run
+```
+
+4. **只读预检成功、计数正确后**，把所选路径最后一条命令中的 `--dry-run` 改为 `--apply` 执行一次。迁移要求预先建表、目标两表为空且双方停写。脚本会将记录载入内存，核对源哈希、时间、孤儿记录、单行包大小及所有原字段和匹配键的前三条结果。遇到 `-wal`、`-shm`、`-journal` 请先干净关闭源进程，不要手删旁文件。提交前核对失败会回滚，提交后复核失败或断连应保持停写并先查目标状态，避免重复导入。
+5. 重启本机服务或执行 `docker compose up -d --wait app`。先只读核对 `GET /cases`、详情和匹配笔记。停写验收期如需回切，将 `CASES_BACKEND` 改为 `sqlite` 并重启同一目录的服务或执行 `docker compose up -d --wait --force-recreate app`。然后可用 `docker compose --profile mysql stop mysql` 停库。保留 `cases-mysql-data` 卷，勿用 `down -v`。开始向 MySQL 写入后，本版没有反向迁移工具。
+
+**可选最小权限练习**。用管理员初始化后，给另建的运行账号授予 `GRANT SELECT, INSERT, UPDATE ON assistant_cases.* TO 'cases_runtime'@'%';`，再仅在 app 侧切换到该账号。按部署收窄允许的来源。对已有高权限账号追加 GRANT 不会移除原权限。
+
+**双后端验收**。为测试另建一个名称以 `cases_test_` 开头的专用空库，给测试账号建表、删表及读写权限。在测试进程设置 `CASES_TEST_MYSQL_DSN=mysql://用户:经URL编码的密码@127.0.0.1:3306/cases_test_263`，运行 `python -m pytest -q -rs test_case_store.py`。未配置时跳过真实 MySQL 用例，配置错误、连接失败或库非空时测试失败。测试会清理自己建的两张表，绝不能指向业务库。持久化另用演练库写入一条记录和确认笔记，执行 `docker compose --profile mysql restart mysql` 后再执行 `docker compose --profile mysql up -d --wait mysql`，核对原编号、笔记、确认时间和匹配顺序。
 
 ### 4. 构建本地文档索引
 
@@ -293,7 +344,7 @@ V2.1 测试覆盖统一证据格式、关键词检索、排名合并、错误码
 | 文件 | 用途 |
 | --- | --- |
 | `main.py` | FastAPI 路由、输入校验、DeepSeek 调用和网页托管 |
-| `case_history.py`、`init_db.py` | SQLite 记录、修复笔记、复测状态和同类报错匹配 |
+| `case_history.py`、`case_store.py`、`init_db.py` | SQLite / MySQL 记录、修复笔记、复测状态和同类报错匹配 |
 | `frontend/` | Vue 排障页面与 Vite 开发配置 |
 | `repair.py`、`repair_copy.py` | 字段建议、确认检查、生成副本和本地复测 |
 | `frontend/src/RepairPanel.vue`、`RepairCopy.vue`、`exportSample.js` | 编辑候选值、确认、对比结果与两种导出示例 |
@@ -307,7 +358,7 @@ V2.1 测试覆盖统一证据格式、关键词检索、排名合并、错误码
 | `eval_contracts.py`、`test_workbench.py` | 静态校验对照和工作台回归 |
 | `Dockerfile`、`compose.yaml` | 构建镜像、启动服务和挂载持久化数据卷 |
 | `test_main.py` | 关键接口行为的自动化测试 |
-| `init_db.py` | 创建排障记录表 |
+| `migrate_cases_to_mysql.py` | 只读预检和从 SQLite 到空 MySQL 库的一次性迁移 |
 | `ask_deepseek.py` | 终端交互式调用模型的练习脚本 |
 | `requirements.txt` | 已记录的 Python 依赖版本 |
 | `read_sources.py`、`split_document.py` | 获取官方文档、切出带出处的小节 |

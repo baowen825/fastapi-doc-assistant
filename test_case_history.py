@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import runpy
 import sqlite3
+import sys
 
 from fastapi.testclient import TestClient
 import pytest
@@ -14,6 +15,12 @@ INIT_SCRIPT = Path(__file__).resolve().with_name("init_db.py")
 ORDER = {"loc": ["path", "order_id"], "type": "int_parsing"}
 ITEM = {"loc": ["body", "lines", 2, "count"], "type": "missing"}
 NOTE = "把订单编号放进路径，传入整数后复测通过。"
+
+
+@pytest.fixture(autouse=True)
+def sqlite_cli(monkeypatch):
+    monkeypatch.setenv("CASES_BACKEND", "sqlite")
+    monkeypatch.setattr(sys, "argv", [str(INIT_SCRIPT)])
 
 
 @pytest.fixture

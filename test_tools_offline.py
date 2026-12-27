@@ -1,7 +1,6 @@
 """Privacy, optional dependencies, read-only storage and deployment boundaries."""
 import ast
 from pathlib import Path
-import runpy
 import sqlite3
 import sys
 from types import SimpleNamespace
@@ -11,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from case_history import database
+from init_db import init_sqlite
 from evidence import Evidence
 from fastapi_assistant.events import safe_key
 from fastapi_assistant.safety import is_private_key, safe_limits
@@ -133,6 +133,7 @@ def test_fact_whitelist_rejects_cross_location_unknown_origin_and_history():
 
 @pytest.mark.parametrize("empty", [False, True])
 def test_case_read_failure_is_controlled_and_never_creates_database(tmp_path, monkeypatch, empty):
+    monkeypatch.setenv("CASES_BACKEND", "sqlite")
     monkeypatch.chdir(tmp_path)
     path = tmp_path / "cases.db"
     if empty:
@@ -147,8 +148,9 @@ def test_case_read_failure_is_controlled_and_never_creates_database(tmp_path, mo
 
 
 def test_initialized_history_reads_and_explicit_writes(tmp_path, monkeypatch):
+    monkeypatch.setenv("CASES_BACKEND", "sqlite")
     monkeypatch.chdir(tmp_path)
-    runpy.run_path(str(Path(__file__).with_name("init_db.py")))
+    init_sqlite()
     client = TestClient(app)
     saved = client.post("/cases", json={"title": "订单", "error": "422"})
     assert saved.status_code == 200

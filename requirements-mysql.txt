@@ -1,0 +1,5 @@
+# Optional case history backend, Python 3.13.
+PyMySQL[rsa]==1.2.4
+cryptography==51.0.1
+cffi==2.1.1
+pycparser==3.12

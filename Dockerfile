@@ -19,8 +19,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY requirements.txt ./
+ARG WITH_MYSQL=0
+COPY requirements.txt requirements-mysql.txt ./
 RUN pip install --no-cache-dir -r requirements.txt \
+    && if [ "$WITH_MYSQL" = 1 ]; then pip install --no-cache-dir -r requirements-mysql.txt; fi \
     && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu" \
     && pip install --no-cache-dir -c requirements.txt "sentence-transformers==6.3.0" "chromadb==1.5.9" \
     && pip check
@@ -32,6 +34,7 @@ RUN groupadd --system --gid 10001 app \
     && chmod 700 /app/data/workflows
 COPY main.py case_history.py repair.py repair_copy.py tool_calling.py context_budget.py contracts.py order_example.py order_demo.py init_db.py error_hints.py evidence.py ranking.py retrieval.py read_sources.py split_document.py build_index.py search_docs.py ./
 COPY multi_tools.py tool_protocol.py ./
+COPY case_store.py migrate_cases_to_mysql.py ./
 COPY repair_preview.py preview_protocol.py preview_evidence.py ./
 COPY workflow_api.py workflow_store.py workflow_engine.py workflow_protocol.py ./
 COPY fastapi_assistant/__init__.py fastapi_assistant/capture.py fastapi_assistant/events.py fastapi_assistant/pairing.py fastapi_assistant/safety.py ./fastapi_assistant/
@@ -44,4 +47,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
     CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
 # Both indexing and web requests require an existing offline E5 cache.
-CMD ["sh", "-c", "python /app/init_db.py && exec env HF_HUB_OFFLINE=1 uvicorn main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "python /app/init_db.py --auto && exec env HF_HUB_OFFLINE=1 uvicorn main:app --host 0.0.0.0 --port 8000"]

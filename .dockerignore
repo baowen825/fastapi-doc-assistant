@@ -1,8 +1,11 @@
 **
 !Dockerfile
 !requirements.txt
+!requirements-mysql.txt
 !main.py
 !case_history.py
+!case_store.py
+!migrate_cases_to_mysql.py
 !repair.py
 !repair_copy.py
 !tool_calling.py

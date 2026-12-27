@@ -35,7 +35,9 @@ def test_frozen_inputs_have_independent_hashes_and_no_grading_fields():
 
 def test_offline_clears_secrets_and_denies_resolution_and_connections(tmp_path, monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "replaced")
+    monkeypatch.setenv("CASES_BACKEND", "mysql")
     with evaluation.offline(tmp_path, evaluation.Audit()):
+        assert os.environ["CASES_BACKEND"] == "sqlite"
         assert "DEEPSEEK_API_KEY" not in os.environ
         assert os.environ["HF_HUB_OFFLINE"] == "1"
         with pytest.raises(RuntimeError, match="禁止联网"):
@@ -43,6 +45,7 @@ def test_offline_clears_secrets_and_denies_resolution_and_connections(tmp_path, 
         with socket.socket() as s, pytest.raises(RuntimeError, match="禁止联网"):
             s.connect(("192.0.2.1", 443))
     assert os.environ["DEEPSEEK_API_KEY"] == "replaced"
+    assert os.environ["CASES_BACKEND"] == "mysql"
 
 
 def test_plan_only_does_not_call_model_or_evaluation(capsys):

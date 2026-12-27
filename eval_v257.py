@@ -2,16 +2,14 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import chdir, closing, contextmanager, nullcontext, redirect_stdout
+from contextlib import chdir, closing, contextmanager, nullcontext
 from copy import deepcopy
 from hashlib import sha256
 from inspect import Parameter, Signature
-import io
 import json
 import logging
 import os
 from pathlib import Path
-import runpy
 import socket
 import subprocess
 import sys
@@ -112,7 +110,7 @@ def offline(directory, audit):
             return connect(sock, addr)
         reject()
 
-    env = {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "ANONYMIZED_TELEMETRY": "False",
+    env = {"CASES_BACKEND": "sqlite", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "ANONYMIZED_TELEMETRY": "False",
            "LANGSMITH_TRACING": "false", "LANGCHAIN_TRACING_V2": "false",
            "LANGCHAIN_TRACING": "false", "WORKFLOW_DIR": str(directory), "PYTHON_DOTENV_DISABLED": "1"}
     root = logging.getLogger()
@@ -742,8 +740,8 @@ def evaluate():
         directory = Path(temporary).resolve()
         with offline(directory, audit), chdir(directory):
             # Never open the developer's cases.db. Keep the empty control until case 04.
-            with redirect_stdout(io.StringIO()):
-                runpy.run_path(str(ROOT / "init_db.py"))
+            from init_db import init_sqlite
+            init_sqlite()
             legacy = regress()
             cards = []
             with closing(browser()) as client:

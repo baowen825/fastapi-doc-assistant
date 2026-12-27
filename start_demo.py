@@ -130,7 +130,7 @@ def main():
     os.environ["FRONTEND_DIR"] = str(dist)
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["ANONYMIZED_TELEMETRY"] = "False"
-    subprocess.run([sys.executable, "-B", "init_db.py"], check=True)
+    subprocess.run([sys.executable, "-B", "init_db.py", "--auto"], check=True)
 
     import uvicorn
     config = uvicorn.Config(local_application(port, not args.no_plugin),

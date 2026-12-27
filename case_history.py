@@ -1,13 +1,12 @@
 """Local case history. Notes never enter a document search or model prompt."""
-from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 import json
-import sqlite3
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
+from case_store import database as database, records
 from error_hints import parse_validation_errors
 
 router = APIRouter(prefix="/cases", tags=["排障记录"])
@@ -36,20 +35,6 @@ class MatchInput(BaseModel):
     detail: list[ErrorField] = Field(min_length=1)
 
 
-@contextmanager
-def database(*, readonly=True):
-    uri = "file:cases.db?mode=" + ("ro" if readonly else "rw")
-    try:
-        with closing(sqlite3.connect(uri, uri=True, timeout=1)) as db, db:
-            db.row_factory = sqlite3.Row
-            db.execute("PRAGMA foreign_keys = ON")
-            if readonly:
-                db.execute("PRAGMA query_only = ON")
-            yield db
-    except sqlite3.Error:
-        raise HTTPException(503, "本机记录暂时不可用，请检查数据库是否已初始化。") from None
-
-
 def error_fields(raw):
     # Older entries can be free text, or full errors containing request values.
     try:
@@ -67,7 +52,7 @@ def match_key(fields):
 
 @router.post("")
 def receive_case(case: CaseInput):
-    with database(readonly=False) as db:
+    with records(readonly=False) as db:
         cursor = db.execute("INSERT INTO cases (title, error) VALUES (?, ?)", (case.title, case.error))
         return {"id": cursor.lastrowid, "title": case.title, "error": case.error}
 
@@ -75,7 +60,7 @@ def receive_case(case: CaseInput):
 @router.get("")
 def list_cases(limit: int = Query(20, ge=1, le=50), before: CaseId | None = None,
                case_id: CaseId | None = None):
-    with database() as db:
+    with records() as db:
         rows = db.execute("""
             SELECT c.id, c.title, c.error, COALESCE(r.note, '') AS note, r.verified_at
             FROM cases AS c LEFT JOIN case_resolutions AS r ON c.id = r.case_id
@@ -93,18 +78,14 @@ def list_cases(limit: int = Query(20, ge=1, le=50), before: CaseId | None = None
 @router.post("/matches")
 def match_cases(data: MatchInput):
     key = match_key(data.model_dump()["detail"])
-    with database() as db:
-        rows = db.execute("""
-            SELECT case_id AS id, note, verified_at FROM case_resolutions
-            WHERE match_key = ? AND verified_at IS NOT NULL
-            ORDER BY verified_at DESC, case_id DESC LIMIT 3
-        """, (key,)).fetchall()
+    with records() as db:
+        rows = db.matches(key)
     return {"items": [dict(row) for row in rows]}
 
 
 @router.get("/{case_id}")
 def get_case(case_id: CaseId):
-    with database() as db:
+    with records() as db:
         row = db.execute("SELECT id, title, error FROM cases WHERE id = ?", (case_id,)).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail="排障记录不存在")
@@ -113,17 +94,12 @@ def get_case(case_id: CaseId):
 
 @router.put("/{case_id}/resolution")
 def save_resolution(case_id: CaseId, data: Resolution):
-    with database(readonly=False) as db:
-        row = db.execute("SELECT error FROM cases WHERE id = ?", (case_id,)).fetchone()
+    with records(readonly=False) as db:
+        row = db.error_for_update(case_id)
         if row is None:
             raise HTTPException(status_code=404, detail="排障记录不存在")
         fields = error_fields(row["error"])
         verified_at = datetime.now(timezone.utc).isoformat() if data.verified else None
         key = match_key(fields) if fields and data.verified else None
-        db.execute("""
-            INSERT INTO case_resolutions (case_id, note, verified_at, match_key)
-            VALUES (?, ?, ?, ?)
-            ON CONFLICT(case_id) DO UPDATE SET
-                note = excluded.note, verified_at = excluded.verified_at, match_key = excluded.match_key
-        """, (case_id, data.note, verified_at, key))
+        db.save_resolution(case_id, data.note, verified_at, key)
     return {"id": case_id, "note": data.note, "verified_at": verified_at}
