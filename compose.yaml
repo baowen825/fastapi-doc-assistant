@@ -4,6 +4,7 @@ services:
       context: .
       args:
         WITH_MYSQL: ${WITH_MYSQL:-0}
+        WITH_RAG: ${WITH_RAG:-0}
     ports:
       - "127.0.0.1:8000:8000"
     environment:

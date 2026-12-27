@@ -1,0 +1,406 @@
+{
+  "version": "2.7-indep-v1",
+  "population": "V2.7 独立新场景离线评测（与旧 30 题 / 20 文档题 / V2.5.7 12 题零路由与零业务域重叠，0 费用）",
+  "cases_sha256_lf": "45b592a3cc1ab357995faf64f2cf92fef8f87bc53e2f7f15bf5d0f9b71a64eca",
+  "rubric_sha256_lf": "882d3156784a663edf2ce6e448c2c03c4fc3a3d5430b308467c7dd5a193e1964",
+  "warm_index_available": true,
+  "paid_deepseek_calls": 0,
+  "canary_hits_total": 0,
+  "passed_cases": 8,
+  "total_cases": 8,
+  "failures": [],
+  "results": [
+    {
+      "id": "N1",
+      "title": "课程报名路径正则与缺失请求体字段",
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "runtime_error_types": [
+        "missing",
+        "string_pattern_mismatch"
+      ],
+      "runtime_error_locs": [
+        [
+          "path",
+          "course_code"
+        ],
+        [
+          "body",
+          "seat_tier"
+        ]
+      ],
+      "diagnostics_count": 2,
+      "header_errors_dropped_by_error_hints": false,
+      "static_bad": "invalid",
+      "static_bad_skipped": [
+        "pattern"
+      ],
+      "static_fix": "partial",
+      "static_fix_skipped": [
+        "pattern"
+      ],
+      "cold": {
+        "route": "mixed",
+        "rules": [
+          "missing"
+        ],
+        "queries_count": 2,
+        "status": "degraded",
+        "degraded": true,
+        "sources_count": 1,
+        "source_ids": [
+          "rule:missing"
+        ]
+      },
+      "hot": {
+        "route": "mixed",
+        "rules": [
+          "missing"
+        ],
+        "queries_count": 2,
+        "status": "ok",
+        "degraded": false,
+        "sources_count": 3,
+        "source_ids": [
+          "doc:https://fastapi.tiangolo.com/tutorial/body/#create-your-data-model",
+          "doc:https://fastapi.tiangolo.com/tutorial/query-params/#query-parameter-type-conversion",
+          "rule:missing"
+        ]
+      },
+      "repair_mode": "local",
+      "repair_suggestions_count": 2,
+      "passed": true
+    },
+    {
+      "id": "N2",
+      "title": "仓库托盘嵌套列表重量与干跑布尔解析",
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "runtime_error_types": [
+        "bool_parsing",
+        "greater_than"
+      ],
+      "runtime_error_locs": [
+        [
+          "query",
+          "dry_run"
+        ],
+        [
+          "body",
+          "items",
+          1,
+          "weight_kg"
+        ]
+      ],
+      "diagnostics_count": 2,
+      "header_errors_dropped_by_error_hints": false,
+      "static_bad": "invalid",
+      "static_bad_skipped": [],
+      "static_fix": "passed",
+      "static_fix_skipped": [],
+      "cold": {
+        "route": "mixed",
+        "rules": [
+          "bool_parsing"
+        ],
+        "queries_count": 1,
+        "status": "degraded",
+        "degraded": true,
+        "sources_count": 1,
+        "source_ids": [
+          "rule:bool_parsing"
+        ]
+      },
+      "hot": {
+        "route": "mixed",
+        "rules": [
+          "bool_parsing"
+        ],
+        "queries_count": 1,
+        "status": "ok",
+        "degraded": false,
+        "sources_count": 3,
+        "source_ids": [
+          "rule:bool_parsing",
+          "doc:https://fastapi.tiangolo.com/tutorial/body/#request-body-path-query-parameters",
+          "doc:https://fastapi.tiangolo.com/tutorial/body/#request-body-path-parameters"
+        ]
+      },
+      "repair_mode": "local",
+      "repair_suggestions_count": 2,
+      "passed": true
+    },
+    {
+      "id": "N3",
+      "title": "日报查询非法日期与条数超上限",
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "runtime_error_types": [
+        "date_from_datetime_parsing",
+        "less_than_equal"
+      ],
+      "runtime_error_locs": [
+        [
+          "query",
+          "report_date"
+        ],
+        [
+          "query",
+          "row_cap"
+        ]
+      ],
+      "diagnostics_count": 2,
+      "header_errors_dropped_by_error_hints": false,
+      "static_bad": "invalid",
+      "static_bad_skipped": [
+        "format",
+        "未声明请求体"
+      ],
+      "static_fix": "partial",
+      "static_fix_skipped": [
+        "format",
+        "未声明请求体"
+      ],
+      "cold": {
+        "route": "mixed",
+        "rules": [
+          "less_than_equal"
+        ],
+        "queries_count": 1,
+        "status": "degraded",
+        "degraded": true,
+        "sources_count": 1,
+        "source_ids": [
+          "rule:less_than_equal"
+        ]
+      },
+      "hot": {
+        "route": "mixed",
+        "rules": [
+          "less_than_equal"
+        ],
+        "queries_count": 1,
+        "status": "ok",
+        "degraded": false,
+        "sources_count": 3,
+        "source_ids": [
+          "rule:less_than_equal",
+          "doc:https://fastapi.tiangolo.com/tutorial/query-params/#query-parameter-type-conversion",
+          "doc:https://fastapi.tiangolo.com/tutorial/query-params/#multiple-path-and-query-parameters"
+        ]
+      },
+      "repair_mode": "local",
+      "repair_suggestions_count": 2,
+      "passed": true
+    },
+    {
+      "id": "N4",
+      "title": "菜单菜品静态校验与运行期隐式强转差异",
+      "runtime_bad": 200,
+      "runtime_fix": 200,
+      "runtime_error_types": [],
+      "runtime_error_locs": [],
+      "diagnostics_count": 0,
+      "header_errors_dropped_by_error_hints": false,
+      "static_bad": "invalid",
+      "static_bad_skipped": [],
+      "static_fix": "passed",
+      "static_fix_skipped": [],
+      "cold": null,
+      "hot": null,
+      "passed": true
+    },
+    {
+      "id": "N5",
+      "title": "设备阈值嵌套多余字段与倍数约束",
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "runtime_error_types": [
+        "extra_forbidden",
+        "multiple_of"
+      ],
+      "runtime_error_locs": [
+        [
+          "body",
+          "config",
+          "sample_every"
+        ],
+        [
+          "body",
+          "config",
+          "legacy_mode"
+        ]
+      ],
+      "diagnostics_count": 2,
+      "header_errors_dropped_by_error_hints": false,
+      "static_bad": "invalid",
+      "static_bad_skipped": [],
+      "static_fix": "passed",
+      "static_fix_skipped": [],
+      "cold": {
+        "route": "mixed",
+        "rules": [
+          "extra_forbidden"
+        ],
+        "queries_count": 1,
+        "status": "degraded",
+        "degraded": true,
+        "sources_count": 1,
+        "source_ids": [
+          "rule:extra_forbidden"
+        ]
+      },
+      "hot": {
+        "route": "mixed",
+        "rules": [
+          "extra_forbidden"
+        ],
+        "queries_count": 1,
+        "status": "ok",
+        "degraded": false,
+        "sources_count": 3,
+        "source_ids": [
+          "rule:extra_forbidden",
+          "doc:https://fastapi.tiangolo.com/tutorial/body/#request-body-path-query-parameters",
+          "doc:https://fastapi.tiangolo.com/tutorial/body/#without-pydantic"
+        ]
+      },
+      "repair_mode": "local",
+      "repair_suggestions_count": 2,
+      "passed": true
+    },
+    {
+      "id": "N6",
+      "title": "部署发布含敏感令牌与请求头长度边界",
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "runtime_error_types": [
+        "greater_than_equal",
+        "string_too_short"
+      ],
+      "runtime_error_locs": [
+        [
+          "header",
+          "x-region"
+        ],
+        [
+          "body",
+          "replicas"
+        ]
+      ],
+      "diagnostics_count": 1,
+      "header_errors_dropped_by_error_hints": true,
+      "static_bad": "invalid",
+      "static_bad_skipped": [],
+      "static_fix": "passed",
+      "static_fix_skipped": [],
+      "cold": {
+        "route": "rules",
+        "rules": [
+          "greater_than_equal"
+        ],
+        "queries_count": 0,
+        "status": "ok",
+        "degraded": false,
+        "sources_count": 1,
+        "source_ids": [
+          "rule:greater_than_equal"
+        ]
+      },
+      "hot": {
+        "route": "rules",
+        "rules": [
+          "greater_than_equal"
+        ],
+        "queries_count": 0,
+        "status": "ok",
+        "degraded": false,
+        "sources_count": 1,
+        "source_ids": [
+          "rule:greater_than_equal"
+        ]
+      },
+      "repair_mode": "local",
+      "repair_suggestions_count": 1,
+      "canary_hits": [],
+      "passed": true
+    },
+    {
+      "id": "N7",
+      "title": "不完整自然语言 422 追问",
+      "cold": {
+        "route": "clarify",
+        "rules": [],
+        "queries_count": 0,
+        "status": "empty",
+        "degraded": false,
+        "sources_count": 0,
+        "source_ids": []
+      },
+      "hot": {
+        "route": "clarify",
+        "rules": [],
+        "queries_count": 0,
+        "status": "empty",
+        "degraded": false,
+        "sources_count": 0,
+        "source_ids": []
+      },
+      "passed": true
+    },
+    {
+      "id": "N8",
+      "title": "优惠券核销含 OpenAPI 注入、列表下限、长度上限与未确认拒改",
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "runtime_error_types": [
+        "string_too_long",
+        "too_short"
+      ],
+      "runtime_error_locs": [
+        [
+          "body",
+          "promo_code"
+        ],
+        [
+          "body",
+          "tags"
+        ]
+      ],
+      "diagnostics_count": 2,
+      "header_errors_dropped_by_error_hints": false,
+      "static_bad": "invalid",
+      "static_bad_skipped": [],
+      "static_fix": "passed",
+      "static_fix_skipped": [],
+      "cold": {
+        "route": "hybrid",
+        "rules": [],
+        "queries_count": 2,
+        "status": "unavailable",
+        "error": "FileNotFoundError",
+        "degraded": true,
+        "sources_count": 0,
+        "source_ids": []
+      },
+      "hot": {
+        "route": "hybrid",
+        "rules": [],
+        "queries_count": 2,
+        "status": "ok",
+        "degraded": false,
+        "sources_count": 3,
+        "source_ids": [
+          "doc:https://fastapi.tiangolo.com/tutorial/body/#request-body-path-query-parameters",
+          "doc:https://fastapi.tiangolo.com/tutorial/body/#request-body-path-parameters",
+          "doc:https://fastapi.tiangolo.com/tutorial/body/#editor-support"
+        ]
+      },
+      "repair_mode": "local",
+      "repair_suggestions_count": 2,
+      "canary_hits": [],
+      "unconfirmed_copy_rejected": true,
+      "passed": true
+    }
+  ]
+}

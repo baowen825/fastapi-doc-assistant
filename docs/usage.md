@@ -58,10 +58,25 @@
 
 先启动 Docker Desktop 或 Docker Engine，在项目根目录打开终端。仅在需要使用在线生成时配置 [DeepSeek 密钥](#2-配置-deepseek-密钥)。
 
-**首次启动完整检索（Full）时**，依次构建镜像、准备模型缓存、初始化检索索引、启动服务。下面第二条命令会联网预取公开 E5 模型，数据卷已有缓存时可跳过。建库和检索只从本机加载模型。
+镜像支持两个独立构建开关（默认值均为 `0`，保持默认镜像轻巧）：
+- **`WITH_RAG=0`（简便版 Lite，默认）**：不安装 `libgomp1`、`torch`、`sentence-transformers` 和 `chromadb`，适合订单复测、导入排查、OpenAPI 校验、规则路由、工作流与记录库。
+- **`WITH_RAG=1`（完整版 Full）**：加装 CPU 版向量检索依赖，支持跨文档 BM25 + E5 混合检索。
+- **`WITH_MYSQL=0/1`**：按需加装 `requirements-mysql.txt`（详见下文 MySQL 章节）。
+
+> 一键双击启动脚本（`start_demo.cmd` / `start_plugin_demo.cmd`）目前面向 **Windows** 用户；Mac / Linux 可直接运行 `python start_demo.py` 或使用 Docker，后续会补 `.sh` 脚本（见 [roadmap.md](roadmap.md)）。
+
+**简便版（Lite，默认）**直接构建启动并用 `--skip-index` 验收：
 
 ```powershell
 docker compose build app
+docker compose up -d --wait app
+Get-Content -Raw -Encoding UTF8 .\check_deployment.py | docker compose exec -T app python - --skip-index
+```
+
+**完整检索版（Full）**构建时开启 `WITH_RAG=1`，首次额外联网预取公开 E5 模型并建库（数据卷已有缓存时可跳过预取）。建库和检索只从本机加载模型。
+
+```powershell
+docker compose build --build-arg WITH_RAG=1 app
 docker compose run --rm -T app python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('intfloat/multilingual-e5-small', device='cpu')"
 docker compose run --rm -T app sh -c "python /app/read_sources.py && python /app/split_document.py && python /app/build_index.py"
 docker compose up -d --wait app

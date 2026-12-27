@@ -47,7 +47,7 @@ def needs_details(text):
     incomplete = re.fullmatch(
         r"(?:为什么)?(?:我的|我)?(?:fastapi)?(?:接口|请求)?(?:返回了?|报错|报了?|http)?"
         r"(?:422(?:unprocessable(?:content|entity))?|fieldrequired|inputshouldbeavalidinteger)"
-        r"(?:错误|报错|具体哪里错了|怎么办|怎么解决)?", short
+        r"(?:错误|报错)?(?:具体哪里错了|怎么办|怎么解决)?", short
     )
     if incomplete:
         return True

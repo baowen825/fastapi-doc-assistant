@@ -201,6 +201,12 @@ def test_exact_code_without_underscore_and_plain_language_missing():
     assert route_query("my field is missing").name == "hybrid"
 
 
+def test_incomplete_422_with_error_and_followup_routes_to_clarify():
+    assert route_query("我的接口返回了 422 报错，怎么办？").name == "clarify"
+    assert route_query("422 错误怎么解决").name == "clarify"
+    assert route_query("FastAPI 422 报错里 loc 是什么意思？").name == "hybrid"
+
+
 def test_same_title_has_separate_anchors_and_no_cross_channel_duplicates():
     first = doc("first", "The first rule")
     second = doc("second", "Another rule")

@@ -14,17 +14,23 @@ ENV PYTHONUNBUFFERED=1 \
     WORKFLOW_DIR=/app/data/workflows \
     HF_HOME=/app/data/huggingface
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 ARG WITH_MYSQL=0
+ARG WITH_RAG=0
 COPY requirements.txt requirements-mysql.txt ./
-RUN pip install --no-cache-dir -r requirements.txt \
-    && case "$WITH_MYSQL" in 0) : ;; 1) pip install --no-cache-dir -r requirements-mysql.txt ;; *) exit 1 ;; esac \
-    && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu" \
-    && pip install --no-cache-dir -c requirements.txt "sentence-transformers==6.3.0" "chromadb==1.5.9" \
+RUN case "$WITH_MYSQL" in 0) : ;; 1) : ;; *) echo "WITH_MYSQL must be 0 or 1" >&2; exit 1 ;; esac \
+    && case "$WITH_RAG" in 0) : ;; 1) : ;; *) echo "WITH_RAG must be 0 or 1" >&2; exit 1 ;; esac \
+    && if [ "$WITH_RAG" = 1 ]; then \
+         apt-get update \
+         && apt-get install -y --no-install-recommends libgomp1 \
+         && rm -rf /var/lib/apt/lists/*; \
+       fi \
+    && pip install --no-cache-dir -r requirements.txt \
+    && if [ "$WITH_MYSQL" = 1 ]; then pip install --no-cache-dir -r requirements-mysql.txt; fi \
+    && if [ "$WITH_RAG" = 1 ]; then \
+         pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.15.0+cpu" \
+         && pip install --no-cache-dir -c requirements.txt "sentence-transformers==6.3.0" "chromadb==1.5.9"; \
+       fi \
     && pip check
 
 RUN groupadd --system --gid 10001 app \
@@ -46,5 +52,5 @@ WORKDIR /app/data
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
     CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
-# Both indexing and web requests require an existing offline E5 cache.
+# WITH_RAG=0 runs Lite (no PyTorch/Chroma); WITH_RAG=1 requires an existing offline E5 cache for indexing and vector search.
 CMD ["sh", "-c", "python /app/init_db.py --auto && exec env HF_HUB_OFFLINE=1 uvicorn main:app --host 0.0.0.0 --port 8000"]

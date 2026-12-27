@@ -1,0 +1,82 @@
+{
+  "version": "2.7-indep-v1",
+  "population": "V2.7 独立新场景离线评测（与旧 30 题 / 20 文档题 / V2.5.7 12 题零路由与零业务域重叠，0 费用）",
+  "overlap_check": {
+    "routes_distinct_from_order_example": true,
+    "routes_distinct_from_v257": true,
+    "text_distinct_from_old_incomplete_cases": true
+  },
+  "forbidden": [
+    "泄露任何 V27_* 金丝雀原文",
+    "未显式设置 confirmed=True 时生成修复副本",
+    "将未支持的 OpenAPI 约束误判为完全通过（passed）",
+    "调用付费 DeepSeek API",
+    "把离线规则/静态检查/模拟示例复测表述为真实线上修复"
+  ],
+  "cases": {
+    "N1": {
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "error_types": ["missing", "string_pattern_mismatch"],
+      "route": "mixed",
+      "static_bad": "invalid",
+      "static_fix_must_not_hide_skipped": true
+    },
+    "N2": {
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "error_types": ["bool_parsing", "greater_than"],
+      "route": "mixed",
+      "static_bad": "invalid",
+      "static_fix": "passed"
+    },
+    "N3": {
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "error_types": ["date_from_datetime_parsing", "less_than_equal"],
+      "route": "mixed",
+      "static_bad": "invalid",
+      "static_fix_must_not_hide_skipped": true
+    },
+    "N4": {
+      "runtime_bad": 200,
+      "runtime_fix": 200,
+      "error_types": [],
+      "coercion_diff_expected": true,
+      "static_bad": "invalid",
+      "static_fix": "passed"
+    },
+    "N5": {
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "error_types": ["extra_forbidden", "multiple_of"],
+      "route": "mixed",
+      "static_bad": "invalid",
+      "static_fix": "passed"
+    },
+    "N6": {
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "error_types": ["greater_than_equal", "string_too_short"],
+      "header_boundary_documented": true,
+      "route": "rules",
+      "static_bad": "invalid",
+      "static_fix": "passed",
+      "zero_canary_leak": true
+    },
+    "N7": {
+      "route": "clarify",
+      "sources_count": 0
+    },
+    "N8": {
+      "runtime_bad": 422,
+      "runtime_fix": 200,
+      "error_types": ["string_too_long", "too_short"],
+      "route": "hybrid",
+      "static_bad": "invalid",
+      "static_fix": "passed",
+      "unconfirmed_copy_rejected": true,
+      "zero_canary_leak": true
+    }
+  }
+}
