@@ -66,6 +66,21 @@ def test_invalid_inputs(name, args):
     assert execute(name, args) == {"code": "invalid_input"}
 
 
+@pytest.mark.parametrize("value", ["Bearer test-token", "Basic abc", "prefix bEaReR\ttest-token"])
+def test_credentials_in_custom_header(value):
+    args = {"contract": contract({}), "request": {"headers": {"X-Custom": value}}}
+    assert execute(CHECK, args) == {"code": "unsafe_input"}
+
+
+def test_depth_limit_before_serialization():
+    tree = {}
+    for _ in range(1050):
+        tree = {"nested": tree}
+    with patch.object(tools, "_size") as size:
+        assert execute(CHECK, {"request": {"body": tree}}) == {"code": "too_large"}
+        size.assert_not_called()
+
+
 def test_limits_and_local_references():
     for ref in ("http://example.invalid/leak", "file:///private", "../private", "#/paths/x"):
         assert execute(CHECK, {"contract": contract({"$ref": ref}), "request": {}}) == {

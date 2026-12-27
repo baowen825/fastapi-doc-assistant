@@ -122,7 +122,8 @@ class WithHeaders(Sample):
     @field_validator("headers")
     @classmethod
     def safe_headers(cls, headers):
-        if any(is_private_key(name) for name in headers):
+        if any(is_private_key(name) or re.search(r"(?i)\b(?:bearer|basic)\s+", value)
+               for name, value in headers.items()):
             raise Rejected("unsafe_input")
         if len({name.lower() for name in headers}) != len(headers):
             raise ValueError
@@ -391,9 +392,9 @@ def execute(name, arguments):
     try:
         if not isinstance(arguments, dict):
             raise Rejected("invalid_input")
+        _check_tree(arguments)
         if _size(arguments) > 2 * 1024 * 1024:
             raise Rejected("too_large")
-        _check_tree(arguments)
         sample = arguments.get("request", {k: arguments[k] for k in ("body", "query") if k in arguments})
         if _size(sample) > 256 * 1024:
             raise Rejected("too_large")
